@@ -1,279 +1,308 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
-  ProblemType,
-  BeamProblemInput,
-  SteppedRodProblemInput,
-  TorsionShaftProblemInput,
-} from '@/types/mechanics';
-import { FrameProblemInput } from '@/types/frame';
-import { solveBeamProblem } from '@/core/solver/beamSolver';
-import {
-  solveSteppedRod,
-  solveTorsionShaft,
-  solveCompositeSection,
-  CompositePartInput,
-} from '@/core/solver/rodAndShaftSolver';
-import {
-  generateSteppedRodAcademicSteps,
-  generateTorsionAcademicSteps,
-} from '@/core/academic/solutionGenerator';
-import {
-  BEAM_PRESETS,
-  DEFAULT_STEPPED_ROD_PRESET,
-  DEFAULT_TORSION_PRESET,
-  DEFAULT_COMPOSITE_SECTION_PRESET,
-  DEFAULT_FRAME_PRESET,
-} from '@/data/presets';
-import { InteractiveBeamCanvas } from '@/components/editor/InteractiveBeamCanvas';
-import { QuickTableForm } from '@/components/editor/QuickTableForm';
-import { BeamDiagramsRenderer } from '@/components/diagrams/BeamDiagramsRenderer';
-import {
-  AcademicSolutionView,
-  KatexBlock,
-} from '@/components/academic/AcademicSolutionView';
-import { SteppedRodCanvas } from '@/components/stepped-rod/SteppedRodCanvas';
-import { SteppedRodTableForm } from '@/components/stepped-rod/SteppedRodTableForm';
-import { SteppedRodDiagramsRenderer } from '@/components/stepped-rod/SteppedRodDiagramsRenderer';
-import { FrameWorkspace } from '@/components/frame/FrameWorkspace';
-import {
-  Compass,
+  Activity,
+  Anchor,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Gauge,
   Layers,
-  RotateCw,
-  Maximize2,
-  Sliders,
-  GitBranch,
+  Search,
+  Sparkles,
 } from 'lucide-react';
+import {
+  getAllSearchItems,
+  getSectionMeta,
+  getSolversBySection,
+  SECTIONS,
+  SOLVERS,
+  SOPROMAT_MODULES,
+  THEORY_CHAPTERS,
+} from '@/data/catalog';
 
-type ExtendedModuleType = ProblemType | 'frame';
+const SECTION_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
+  statics: Anchor,
+  kinematics: Activity,
+  dynamics: Gauge,
+  theory: BookOpen,
+  sopromat: Layers,
+};
 
-const MODULE_TABS: Array<{
-  id: ExtendedModuleType;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  activeClass: string;
-  ringClass: string;
-  idleClass: string;
-}> = [
-  {
-    id: 'beam',
-    label: '1. Балки (N, Q, M)',
-    icon: Sliders,
-    activeClass: 'bg-[#1F2937]',
-    ringClass: 'ring-[#1F2937]/30',
-    idleClass: 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-  },
-  {
-    id: 'frame',
-    label: '2. Плоские рамы 2D (с шарниром C)',
-    icon: GitBranch,
-    activeClass: 'bg-[#065F46]',
-    ringClass: 'ring-[#065F46]/30',
-    idleClass: 'bg-emerald-50 text-[#065F46] hover:bg-emerald-100',
-  },
-  {
-    id: 'stepped_rod',
-    label: '3. Ступенчатые стержни',
-    icon: Maximize2,
-    activeClass: 'bg-[#1F2937]',
-    ringClass: 'ring-[#1F2937]/30',
-    idleClass: 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-  },
-  {
-    id: 'torsion_shaft',
-    label: '4. Кручение валов',
-    icon: RotateCw,
-    activeClass: 'bg-[#1F2937]',
-    ringClass: 'ring-[#1F2937]/30',
-    idleClass: 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-  },
-  {
-    id: 'cross_section',
-    label: '5. Сечения (ГОСТ)',
-    icon: Layers,
-    activeClass: 'bg-[#1F2937]',
-    ringClass: 'ring-[#1F2937]/30',
-    idleClass: 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-  },
-];
+export default function HomePage() {
+  const [query, setQuery] = useState('');
+  const allItems = useMemo(() => getAllSearchItems(), []);
 
-export default function PgsMechanicsPlatformPage() {
-  const [activeModule, setActiveModule] = useState<ExtendedModuleType>('beam');
+  const searchResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const words = q.split(/\s+/).filter(Boolean);
+    return allItems
+      .filter((item) => words.every((w) => item.searchText.includes(w)))
+      .slice(0, 8);
+  }, [allItems, query]);
 
-  const [beamInput, setBeamInput] = useState<BeamProblemInput>(BEAM_PRESETS[0].data);
-  const [frameInput, setFrameInput] = useState<FrameProblemInput>(DEFAULT_FRAME_PRESET);
-  const [rodInput, setRodInput] = useState<SteppedRodProblemInput>(DEFAULT_STEPPED_ROD_PRESET);
-  const [shaftInput] = useState<TorsionShaftProblemInput>(DEFAULT_TORSION_PRESET);
-  const [sectionParts] = useState<CompositePartInput[]>(DEFAULT_COMPOSITE_SECTION_PRESET);
+  const readyCount =
+    SOLVERS.filter((s) => s.status === 'ready').length + SOPROMAT_MODULES.length;
+  const totalCount = SOLVERS.length + SOPROMAT_MODULES.length;
 
-  const beamOutput = useMemo(() => solveBeamProblem(beamInput), [beamInput]);
-  const rodOutput = useMemo(() => solveSteppedRod(rodInput), [rodInput]);
-  const shaftOutput = useMemo(() => solveTorsionShaft(shaftInput), [shaftInput]);
-  const sectionOutput = useMemo(() => solveCompositeSection(sectionParts), [sectionParts]);
-
-  const rodSteps = useMemo(
-    () => generateSteppedRodAcademicSteps(rodInput, rodOutput),
-    [rodInput, rodOutput]
-  );
-  const shaftSteps = useMemo(
-    () => generateTorsionAcademicSteps(shaftInput, shaftOutput),
-    [shaftInput, shaftOutput]
-  );
+  const mainSections = SECTIONS.filter((s) => s.id !== 'sopromat');
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#F3F4F6] text-[#1F2937]">
-      <header className="border-b border-gray-300 bg-white px-3 py-3 shadow-xs md:px-6 md:py-4 print:hidden">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#065F46] md:text-xs">
-              <Compass className="h-4 w-4 shrink-0" />
-              <span className="truncate">Интерактивный САПР-конструктор • Кафедра ПГС</span>
-            </div>
-            <h1 className="text-base font-extrabold leading-tight tracking-tight text-[#1F2937] md:text-lg">
-              Статика, Сопротивление материалов и Строительная механика
-            </h1>
-          </div>
+    <div className="space-y-6 md:space-y-8">
+      {/* Hero + мгновенный поиск */}
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs md:p-8">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-emerald-100/60 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-blue-100/50 blur-3xl" />
 
-          {/* Горизонтальная лента модулей: на смартфонах прокручивается пальцем, не переносится */}
-          <nav
-            aria-label="Модули платформы"
-            className="scrollbar-none -mx-3 flex snap-x gap-2 overflow-x-auto whitespace-nowrap px-3 py-1 md:mx-0 md:flex-wrap md:gap-1.5 md:overflow-visible md:px-0 md:whitespace-normal [&>button]:shrink-0 [&>button]:snap-start"
-          >
-            {MODULE_TABS.map((tab) => {
-              const isActive = activeModule === tab.id;
-              const Icon = tab.icon;
-              return (
+        <div className="relative max-w-3xl space-y-4">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#065F46]">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Интерактивный портал инженерной механики</span>
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
+            Решебник по теормеху, сопромату и справочник теории
+          </h1>
+          <p className="text-sm leading-relaxed text-slate-600 md:text-base">
+            Разбор всех типов задач по курсу лекций (<strong>Букаткин, Корнеев — 119 с.</strong>):
+            пошаговые формулы в KaTeX, живые SVG-схемы, проверки равновесия и готовый модуль расчёта
+            балок, рам, стержней и валов.
+          </p>
+
+          {/* Живой поиск */}
+          <div className="relative pt-1">
+            <div className="flex items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 shadow-xs focus-within:border-[#065F46] focus-within:ring-2 focus-within:ring-[#065F46]/15">
+              <Search className="h-4 w-4 shrink-0 text-slate-400" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Какую задачу решить? (ферма, Вариньон, МЦС, Кориолис, трение, колебания, балка...)"
+                className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+              />
+              {query && (
                 <button
-                  key={tab.id}
                   type="button"
-                  onClick={() => setActiveModule(tab.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2.5 text-xs font-bold transition md:px-3 md:py-2 ${
-                    isActive
-                      ? `${tab.activeClass} text-white shadow-md ring-2 ring-offset-1 ${tab.ringClass}`
-                      : tab.idleClass
-                  }`}
+                  onClick={() => setQuery('')}
+                  className="text-xs font-semibold text-slate-400 hover:text-slate-700"
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{tab.label}</span>
+                  Очистить
                 </button>
-              );
-            })}
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl space-y-4 px-3 py-4 md:space-y-6 md:px-6 md:py-6">
-        {activeModule === 'beam' && (
-          <>
-            <div className="flex flex-col gap-2 rounded-lg border border-gray-300 bg-white p-3 shadow-xs md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-3 md:p-3.5 print:hidden">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 md:text-xs">
-                Типовые расчетные схемы из задачников и РГР:
-              </span>
-              <div className="scrollbar-none -mx-3 flex gap-2 overflow-x-auto whitespace-nowrap px-3 pb-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:whitespace-normal">
-                {BEAM_PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => setBeamInput(preset.data)}
-                    className="shrink-0 rounded border border-gray-300 bg-[#F8F9FA] px-3 py-2 text-xs font-semibold text-[#1F2937] transition hover:border-[#065F46] hover:bg-[#065F46]/5 active:bg-[#065F46]/10 md:py-1.5"
-                    title={preset.sourceNote}
-                  >
-                    {preset.title}
-                  </button>
-                ))}
-              </div>
+              )}
             </div>
 
-            <div className="print:hidden">
-              <InteractiveBeamCanvas input={beamInput} onChange={setBeamInput} />
-            </div>
-
-            <div className="print:hidden">
-              <QuickTableForm input={beamInput} onChange={setBeamInput} />
-            </div>
-
-            <BeamDiagramsRenderer input={beamInput} solverOutput={beamOutput} />
-
-            <AcademicSolutionView input={beamInput} solverOutput={beamOutput} />
-          </>
-        )}
-
-        {activeModule === 'frame' && (
-          <FrameWorkspace input={frameInput} onChange={setFrameInput} />
-        )}
-
-        {activeModule === 'stepped_rod' && (
-          <div className="space-y-6">
-            <div className="print:hidden">
-              <SteppedRodCanvas
-                input={rodInput}
-                output={rodOutput}
-                onChange={setRodInput}
-              />
-            </div>
-
-            <div className="print:hidden">
-              <SteppedRodTableForm input={rodInput} onChange={setRodInput} />
-            </div>
-
-            <SteppedRodDiagramsRenderer input={rodInput} output={rodOutput} />
-
-            <div className="rounded-lg border border-gray-300 bg-white p-3 shadow-sm md:p-6">
-              <h2 className="mb-4 border-b border-gray-200 pb-2 text-base font-bold md:text-lg text-[#1F2937]">
-                Расчетно-пояснительная записка: Растяжение-сжатие ступенчатого стержня
-              </h2>
-              <div className="space-y-3">
-                {rodSteps.map((s, idx) => (
-                  <div key={idx} className="rounded border border-gray-200 bg-[#F8F9FA] p-3.5">
-                    {s.label && (
-                      <div className="mb-1 text-sm font-semibold text-gray-800">{s.label}</div>
-                    )}
-                    <KatexBlock math={s.katex} />
-                    {s.note && (
-                      <div className="mt-2 text-xs font-bold text-[#065F46]">{s.note}</div>
-                    )}
+            {query.trim() && (
+              <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                {searchResults.length === 0 ? (
+                  <div className="px-4 py-5 text-center text-sm text-slate-500">
+                    По запросу «{query}» ничего не найдено.
                   </div>
-                ))}
+                ) : (
+                  <ul className="divide-y divide-slate-100">
+                    {searchResults.map((item) => {
+                      const sec = getSectionMeta(item.section);
+                      return (
+                        <li key={item.id}>
+                          <Link
+                            href={item.href}
+                            className="flex items-center justify-between gap-3 px-4 py-2.5 transition hover:bg-slate-50"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${sec.badgeClass}`}
+                                >
+                                  {item.code}
+                                </span>
+                                <span className="truncate text-sm font-semibold text-slate-900">
+                                  {item.title}
+                                </span>
+                              </div>
+                              <div className="mt-0.5 truncate text-xs text-slate-500">
+                                {item.subtitle}
+                              </div>
+                            </div>
+                            <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </div>
-            </div>
+            )}
           </div>
-        )}
 
-        {activeModule === 'torsion_shaft' && (
-          <div className="rounded-lg border border-gray-300 bg-white p-3 shadow-sm md:p-6">
-            <h2 className="mb-4 border-b border-gray-200 pb-2 text-base font-bold md:text-lg">
-              Модуль В: Расчет ступенчатого вала на кручение
+          {/* Быстрые показатели */}
+          <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-slate-600">
+            <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1">
+              {readyCount} из {totalCount} решебников готово
+            </span>
+            <Link
+              href="/theory"
+              className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[#4338CA] transition hover:bg-indigo-100"
+            >
+              {THEORY_CHAPTERS.length} главы теории в справочнике
+            </Link>
+            <Link
+              href="/theory/cheat-sheet"
+              className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[#065F46] transition hover:bg-emerald-100"
+            >
+              Шпаргалка A4 для печати →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Выделенная карточка уже готового Сопромата */}
+      <section>
+        <Link
+          href="/sopromat"
+          className="group flex flex-col justify-between gap-4 rounded-2xl border border-slate-300 bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white shadow-sm transition hover:shadow-md md:flex-row md:items-center md:p-6"
+        >
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>Готово к работе · 5 модулей</span>
+            </div>
+            <h2 className="text-lg font-extrabold tracking-tight md:text-xl">
+              Сопромат и Строительная механика (САПР ПГС)
             </h2>
-            <div className="space-y-3">
-              {shaftSteps.map((s, idx) => (
-                <div key={idx} className="rounded border border-gray-200 bg-[#F8F9FA] p-3">
-                  {s.label && <div className="text-sm font-semibold">{s.label}</div>}
-                  <KatexBlock math={s.katex} />
+            <p className="max-w-2xl text-xs leading-relaxed text-slate-300 md:text-sm">
+              Балки с эпюрами N, Q, M и визиром сечений · Плоские рамы 2D с шарниром C ·
+              Ступенчатые стержни · Кручение валов · Геометрические характеристики сечений ГОСТ.
+            </p>
+          </div>
+          <div className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-900 transition group-hover:bg-emerald-50">
+            <span>Открыть платформу</span>
+            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+          </div>
+        </Link>
+      </section>
+
+      {/* 4 основных раздела курса */}
+      <section className="space-y-3">
+        <div className="flex items-end justify-between gap-2">
+          <h2 className="text-base font-extrabold tracking-tight text-slate-900 md:text-lg">
+            Разделы курса теоретической механики
+          </h2>
+          <span className="text-xs font-medium text-slate-500">По материалам PDF</span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {mainSections.map((sec) => {
+            const Icon = SECTION_ICON[sec.id] ?? Anchor;
+            const items =
+              sec.id === 'theory'
+                ? THEORY_CHAPTERS
+                : getSolversBySection(sec.id as Exclude<typeof sec.id, 'theory'>);
+            const countLabel =
+              sec.id === 'theory'
+                ? `${items.length} главы`
+                : `${items.length} ${items.length === 4 ? 'решебника' : 'решебников'}`;
+
+            return (
+              <Link
+                key={sec.id}
+                href={sec.href}
+                className={`group flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition hover:shadow-md ${sec.borderClass} ${sec.hoverBorderClass}`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl border ${sec.bgSoftClass} ${sec.borderClass} ${sec.textAccentClass}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          {sec.code} · {sec.pdfRange}
+                        </div>
+                        <h3 className="text-lg font-extrabold text-slate-900">
+                          {sec.title}
+                        </h3>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-bold ${sec.badgeClass}`}
+                    >
+                      {countLabel}
+                    </span>
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-slate-600 md:text-sm">
+                    {sec.description}
+                  </p>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
 
-        {activeModule === 'cross_section' && (
-          <div className="rounded-lg border border-gray-300 bg-white p-3 shadow-sm md:p-6">
-            <h2 className="mb-4 border-b border-gray-200 pb-2 text-base font-bold md:text-lg">
-              Модуль Г: Геометрические характеристики составного прокатного сечения
-            </h2>
-            <div className="rounded border border-gray-200 bg-[#F8F9FA] p-4">
-              <KatexBlock
-                math={`\\begin{aligned}
-                  A_{\\Sigma} &= ${sectionOutput.totalArea_cm2}\\text{ см}^2; \\quad z_C = ${sectionOutput.zc_cm}\\text{ см}; \\quad y_C = ${sectionOutput.yc_cm}\\text{ см}; \\\\
-                  I_z &= ${sectionOutput.Iz_central_cm4}\\text{ см}^4; \\quad I_y = ${sectionOutput.Iy_central_cm4}\\text{ см}^4; \\quad I_{zy} = ${sectionOutput.Izy_central_cm4}\\text{ см}^4; \\\\
-                  \\alpha_0 &= ${sectionOutput.alpha0_deg}^\\circ; \\quad I_{\\max} = \\mathbf{${sectionOutput.Imax_cm4}\\text{ см}^4}; \\quad I_{\\min} = \\mathbf{${sectionOutput.Imin_cm4}\\text{ см}^4}.
-                \\end{aligned}`}
-              />
+                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                  {sec.plannedChat ? (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-500">
+                      <Clock className="h-3.5 w-3.5" />
+                      <span>Этап разработки: {sec.plannedChat}</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>Готово к работе</span>
+                    </span>
+                  )}
+                  <span
+                    className={`inline-flex items-center gap-1 font-bold transition group-hover:translate-x-0.5 ${sec.textAccentClass}`}
+                  >
+                    <span>Открыть</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Карта готовности этапов */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-700">
+          План разработки портала (6 этапов)
+        </h2>
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { stage: 'Чат 1', title: 'Каркас, мат-движок и Сопромат', status: 'Готово', done: true },
+            { stage: 'Чат 2', title: 'Статика — 7 решебников', status: 'Готово', done: true },
+            { stage: 'Чат 3', title: 'Кинематика — 4 решебника', status: 'Готово', done: true },
+            { stage: 'Чат 4', title: 'Динамика ч.1 — 4 решебника', status: 'Готово', done: true },
+            { stage: 'Чат 5', title: 'Динамика ч.2 — 3 решебника', status: 'Готово', done: true },
+            { stage: 'Чат 6', title: 'Теория (24 главы) + печать A4', status: 'Готово', done: true },
+          ].map((s) => (
+            <div
+              key={s.stage}
+              className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+                s.done
+                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
+                  : 'border-slate-200 bg-slate-50 text-slate-700'
+              }`}
+            >
+              <div className="min-w-0">
+                <span className="font-extrabold">{s.stage}:</span>{' '}
+                <span className="font-medium">{s.title}</span>
+              </div>
+              <span
+                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                  s.done
+                    ? 'bg-emerald-200/70 text-emerald-900'
+                    : 'bg-slate-200/80 text-slate-600'
+                }`}
+              >
+                {s.status}
+              </span>
             </div>
-          </div>
-        )}
-      </main>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

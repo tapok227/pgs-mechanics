@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
-import "katex/dist/katex.min.css";
-import "./globals.css";
+import type { Metadata } from 'next';
+import 'katex/dist/katex.min.css';
+import './globals.css';
+import { AppShell } from '@/components/layout/AppShell';
 
 export const metadata: Metadata = {
-  title: "САПР ПГС — Строительная механика и Сопромат",
-  description: "Интерактивный расчет балок, рам, ступенчатых стержней и валов",
+  title: 'ИнжМех & САПР ПГС — Решебник по теоретической механике и сопромату',
+  description:
+    'Интерактивный портал-решебник по статике, кинематике, динамике и сопротивлению материалов с полным справочником теории.',
 };
 
 export default function RootLayout({
@@ -14,7 +16,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru">
-      <body className="antialiased bg-[#F3F4F6] text-[#1F2937]">{children}</body>
+      <body className="antialiased bg-[#F4F6F8] text-slate-900">
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }

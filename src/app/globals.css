@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f6f8;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -12,11 +12,8 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -108,5 +105,46 @@ body {
   }
   .katex-display > .katex {
     text-align: left;
+  }
+}
+
+/* Печать РГР / шпаргалок */
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+  .print-page-break-after {
+    break-after: page;
+    page-break-after: always;
+  }
+  .cheat-sheet-root .katex {
+    font-size: 0.92em !important;
+  }
+  .cheat-sheet-root .katex-display {
+    margin: 0.15rem 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
   }
 }

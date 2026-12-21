@@ -1,0 +1,302 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import { getSectionMeta, SOLVERS } from '@/data/catalog';
+import {
+  AcademicStepCard,
+  MetricCard,
+  MetricGrid,
+  PresetBar,
+  SolverShell,
+  SvgDiagramFrame,
+} from '@/components/ui/SolverPrimitives';
+import { SvgArrowDefs, SvgVector } from '@/components/statics/SvgHelpers';
+import {
+  FRICTION_PRESETS,
+  FrictionState,
+  solveInclineFriction,
+  solveRollingFriction,
+  solveTippingFriction,
+} from '@/core/statics/friction';
+import { fmtNum } from '@/core/math';
+
+const solverMeta = SOLVERS.find((s) => s.id === 'friction')!;
+const sectionMeta = getSectionMeta('statics');
+
+export default function FrictionPage() {
+  const [activePresetId, setActivePresetId] = useState(FRICTION_PRESETS[0].id);
+  const [state, setState] = useState<FrictionState>(() =>
+    structuredClone(FRICTION_PRESETS[0].value)
+  );
+
+  const inclineRes = useMemo(() => solveInclineFriction(state.incline), [state.incline]);
+  const tippingRes = useMemo(() => solveTippingFriction(state.tipping), [state.tipping]);
+  const rollingRes = useMemo(() => solveRollingFriction(state.rolling), [state.rolling]);
+
+  const activeSteps =
+    state.mode === 'incline'
+      ? inclineRes.steps
+      : state.mode === 'tipping'
+      ? tippingRes.steps
+      : rollingRes.steps;
+
+  return (
+    <SolverShell
+      section={sectionMeta}
+      title={solverMeta.title}
+      number={solverMeta.number}
+      pdfRef={solverMeta.pdfRef}
+      description={solverMeta.description}
+      theoryHref="/theory#stat-9"
+    >
+      <PresetBar
+        presets={FRICTION_PRESETS}
+        activeId={activePresetId}
+        onSelect={(p) => {
+          setActivePresetId(p.id);
+          setState(structuredClone(p.value));
+        }}
+      />
+
+      <div className="flex flex-wrap gap-2 print:hidden">
+        {(
+          [
+            { id: 'incline', label: 'Наклонная плоскость (закон Кулона)' },
+            { id: 'tipping', label: 'Сдвиг vs опрокидывание блока' },
+            { id: 'rolling', label: 'Трение качения (каток / колесо)' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setActivePresetId('');
+              setState((prev) => ({ ...prev, mode: tab.id }));
+            }}
+            className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition ${
+              state.mode === tab.id
+                ? 'border-[#065F46] bg-[#065F46] text-white'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {state.mode === 'incline' && (
+        <>
+          <MetricGrid>
+            <MetricCard label="Нормальная реакция N" value={fmtNum(inclineRes.N, 2)} unit="Н" accent="blue" />
+            <MetricCard label="Угол трения φ" value={fmtNum(inclineRes.phiDeg, 2)} unit="°" accent="indigo" />
+            <MetricCard label="F_тр^max = fN" value={fmtNum(inclineRes.fMax, 2)} unit="Н" accent="amber" />
+            <MetricCard
+              label="Состояние"
+              value={
+                inclineRes.status === 'rest'
+                  ? 'Покой'
+                  : inclineRes.status === 'liftoff'
+                  ? 'Отрыв'
+                  : 'Скольжение'
+              }
+              accent={inclineRes.status === 'rest' ? 'emerald' : 'rose'}
+            />
+          </MetricGrid>
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <section className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 text-xs shadow-xs lg:col-span-5 print:hidden">
+              {(
+                [
+                  { k: 'mass', l: 'Масса m (кг)', step: 1 },
+                  { k: 'alphaDeg', l: 'Уклон α (°)', step: 1 },
+                  { k: 'pullP', l: 'Тяга P (Н)', step: 5 },
+                  { k: 'betaDeg', l: 'Угол тяги β (°)', step: 1 },
+                  { k: 'fStatic', l: 'f (покоя)', step: 0.05 },
+                  { k: 'fKinetic', l: 'f_ск (скольж.)', step: 0.05 },
+                ] as const
+              ).map((f) => (
+                <label key={f.k}>
+                  <span className="text-slate-500">{f.l}</span>
+                  <input
+                    type="number"
+                    step={f.step}
+                    value={state.incline[f.k]}
+                    onChange={(e) =>
+                      setState((prev) => ({
+                        ...prev,
+                        incline: { ...prev.incline, [f.k]: Number(e.target.value) || 0 },
+                      }))
+                    }
+                    className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 font-mono"
+                  />
+                </label>
+              ))}
+            </section>
+
+            <div className="lg:col-span-7">
+              <SvgDiagramFrame title="Схема тела на наклонной плоскости" subtitle={`α = ${state.incline.alphaDeg}°, φ = ${inclineRes.phiDeg}°`}>
+                <svg viewBox="0 0 540 260" className="w-full rounded-lg bg-slate-50">
+                  <SvgArrowDefs prefix="fr-inc" />
+                  {(() => {
+                    const ang = Math.max(0, Math.min(55, state.incline.alphaDeg));
+                    const rad = (ang * Math.PI) / 180;
+                    const x0 = 90;
+                    const y0 = 225;
+                    const len = 340;
+                    const x1 = x0 + Math.cos(rad) * len;
+                    const y1 = y0 - Math.sin(rad) * len;
+                    const midX = (x0 + x1) / 2;
+                    const midY = (y0 + y1) / 2;
+                    return (
+                      <g>
+                        <polygon points={`${x0},${y0} ${x1},${y0} ${x1},${y1}`} fill="#E2E8F0" stroke="#334155" strokeWidth="2" />
+                        <g transform={`translate(${midX}, ${midY}) rotate(${-ang})`}>
+                          <rect x={-32} y={-40} width={64} height={40} rx={4} fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
+                          <text x={0} y={-20} fontSize="11" fontWeight="700" fill="#0F172A" textAnchor="middle" dominantBaseline="central">
+                            {state.incline.mass} кг
+                          </text>
+                        </g>
+                        <SvgVector prefix="fr-inc" x1={midX} y1={midY - 22} x2={midX} y2={midY + 42} color="rose" label="G" />
+                        <SvgVector
+                          prefix="fr-inc"
+                          x1={midX}
+                          y1={midY - 12}
+                          x2={midX - Math.sin(rad) * 58}
+                          y2={midY - 12 - Math.cos(rad) * 58}
+                          color="blue"
+                          label="N"
+                        />
+                        <SvgVector
+                          prefix="fr-inc"
+                          x1={midX}
+                          y1={midY}
+                          x2={midX + Math.cos(rad) * 58}
+                          y2={midY - Math.sin(rad) * 58}
+                          color="emerald"
+                          label="F_тр"
+                        />
+                      </g>
+                    );
+                  })()}
+                </svg>
+              </SvgDiagramFrame>
+            </div>
+          </div>
+        </>
+      )}
+
+      {state.mode === 'tipping' && (
+        <>
+          <MetricGrid>
+            <MetricCard label="P_сдв = fG" value={fmtNum(tippingRes.pSlide, 1)} unit="Н" accent="blue" />
+            <MetricCard label="P_опр = Gb/(2h)" value={fmtNum(tippingRes.pTip, 1)} unit="Н" accent="amber" />
+            <MetricCard label="Критич. высота h_кр" value={fmtNum(tippingRes.hCrit, 3)} unit="м" accent="indigo" />
+            <MetricCard
+              label="Вердикт"
+              value={
+                tippingRes.verdict === 'rest'
+                  ? 'Покой'
+                  : tippingRes.verdict === 'slide'
+                  ? 'Сдвиг'
+                  : 'Опрокид.'
+              }
+              accent={tippingRes.verdict === 'rest' ? 'emerald' : 'rose'}
+            />
+          </MetricGrid>
+          <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 text-xs md:grid-cols-6 print:hidden">
+            {(
+              [
+                { k: 'weightG', l: 'Вес G (Н)', step: 20 },
+                { k: 'widthB', l: 'Ширина b (м)', step: 0.1 },
+                { k: 'heightH', l: 'Высота H (м)', step: 0.1 },
+                { k: 'forceP', l: 'Сила P (Н)', step: 10 },
+                { k: 'armH', l: 'Плечо h (м)', step: 0.1 },
+                { k: 'fStatic', l: 'Коэфф. f', step: 0.05 },
+              ] as const
+            ).map((f) => (
+              <label key={f.k}>
+                <span className="text-slate-500">{f.l}</span>
+                <input
+                  type="number"
+                  step={f.step}
+                  value={state.tipping[f.k]}
+                  onChange={(e) =>
+                    setState((prev) => ({
+                      ...prev,
+                      tipping: { ...prev.tipping, [f.k]: Number(e.target.value) || 0 },
+                    }))
+                  }
+                  className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 font-mono"
+                />
+              </label>
+            ))}
+          </div>
+        </>
+      )}
+
+      {state.mode === 'rolling' && (
+        <>
+          <MetricGrid>
+            <MetricCard label="δ / R" value={fmtNum(rollingRes.fRollRatio, 5)} accent="emerald" hint={`сравни с f = ${state.rolling.fStatic}`} />
+            <MetricCard label="P_кач" value={fmtNum(rollingRes.pRoll, 2)} unit="Н" accent="blue" />
+            <MetricCard label="P_ск" value={fmtNum(rollingRes.pSlide, 2)} unit="Н" accent="amber" />
+            <MetricCard
+              label="Режим"
+              value={
+                rollingRes.state === 'rest'
+                  ? 'Покой'
+                  : rollingRes.state === 'roll'
+                  ? 'Качение'
+                  : 'Скольжение'
+              }
+              accent={rollingRes.state === 'rest' ? 'emerald' : 'indigo'}
+            />
+          </MetricGrid>
+          <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 text-xs md:grid-cols-6 print:hidden">
+            {(
+              [
+                { k: 'weightG', l: 'Вес G (Н)', step: 100 },
+                { k: 'radiusR', l: 'Радиус R (м)', step: 0.05 },
+                { k: 'deltaMm', l: 'δ (мм)', step: 0.05 },
+                { k: 'fStatic', l: 'f (скольж.)', step: 0.05 },
+                { k: 'alphaDeg', l: 'Уклон α (°)', step: 1 },
+                { k: 'pullP', l: 'Тяга P (Н)', step: 1 },
+              ] as const
+            ).map((f) => (
+              <label key={f.k}>
+                <span className="text-slate-500">{f.l}</span>
+                <input
+                  type="number"
+                  step={f.step}
+                  value={state.rolling[f.k]}
+                  onChange={(e) =>
+                    setState((prev) => ({
+                      ...prev,
+                      rolling: { ...prev.rolling, [f.k]: Number(e.target.value) || 0 },
+                    }))
+                  }
+                  className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 font-mono"
+                />
+              </label>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="space-y-3">
+        <h2 className="text-base font-extrabold text-slate-900">Пошаговое решение</h2>
+        {activeSteps.map((s, idx) => (
+          <AcademicStepCard
+            key={idx}
+            step={idx + 1}
+            title={s.title}
+            explanation={s.explanation}
+            formulas={s.formulas}
+            result={s.result}
+            status={s.status}
+          />
+        ))}
+      </div>
+    </SolverShell>
+  );
+}
