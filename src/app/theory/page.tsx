@@ -13,6 +13,7 @@ import {
 import { getSectionMeta, THEORY_CHAPTERS } from '@/data/catalog';
 import { getTheoryContent } from '@/data/theoryContent';
 import { TheoryChapterCard } from '@/components/theory/TheoryChapterCard';
+import { MathText } from '@/components/ui/MathText';
 
 type Filter = 'all' | 'statics' | 'kinematics' | 'dynamics';
 
@@ -177,9 +178,9 @@ export default function TheoryHubPage() {
                       ? 'border-slate-900 bg-slate-900 text-white'
                       : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                   }`}
-                >
+                ><MathText>
                   {f.label}
-                </button>
+                </MathText></button>
               );
             })}
           </div>

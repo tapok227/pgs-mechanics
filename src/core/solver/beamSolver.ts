@@ -128,12 +128,62 @@ function formatPolyKatex(p: PolynomialCoeffs, varName: string): string {
   return terms.length > 0 ? terms.join('') : '0';
 }
 
+/** Опоры и нагрузки должны лежать на балке, а участок q — иметь положительную длину. */
+function findGeometryError({ length, supports, loads }: BeamProblemInput): string | null {
+  const outside = (x: number) => x < -1e-6 || x > length + 1e-6;
+  const span = `балки (от 0 до ${length} м)`;
+
+  for (const s of supports) {
+    if (outside(s.x)) return `Опора ${s.label} (x = ${s.x} м) находится за пределами ${span}.`;
+  }
+  for (const l of loads) {
+    if (l.kind === 'distributed') {
+      if (l.xEnd <= l.xStart) {
+        return `У нагрузки ${l.label} конец участка (${l.xEnd} м) должен быть больше начала (${l.xStart} м).`;
+      }
+      if (outside(l.xStart) || outside(l.xEnd)) {
+        return `Нагрузка ${l.label} [${l.xStart}; ${l.xEnd}] м выходит за пределы ${span}.`;
+      }
+    } else if (outside(l.x)) {
+      return `Нагрузка ${l.label} (x = ${l.x} м) находится за пределами ${span}.`;
+    }
+  }
+  return null;
+}
+
+function unsolvedBeam(
+  errorMessage: string,
+  allowableStress_MPa: number,
+  fbdReplacements: FBDForceReplacement[] = []
+): BeamSolverOutput {
+  return {
+    isStaticallyDeterminate: false,
+    errorMessage,
+    reactions: [],
+    staticsLog: {
+      fbdReplacements,
+      sumFxKatex: '',
+      sumFyKatex: '',
+      sumMKatex: [],
+      verificationEquationKatex: '',
+      verificationResidual: 0,
+    },
+    segments: [],
+    criticalPointsX: [],
+    extremaAndMax: { N_max_abs: 0, Q_max_abs: 0, M_max_abs: 0, x_M_max: 0 },
+    sectionDesign: selectOptimalSection(0, 0, 0, allowableStress_MPa),
+  };
+}
+
 // ============================================================================
 // ОСНОВНОЙ СОЛВЕР БАЛКИ
 // ============================================================================
 
 export function solveBeamProblem(input: BeamProblemInput): BeamSolverOutput {
   const { length, supports, loads, allowableStress_MPa } = input;
+
+  const geometryError = findGeometryError(input);
+  if (geometryError) return unsolvedBeam(geometryError, allowableStress_MPa);
 
   // 1. Сортируем опоры и формируем список неизвестных реакций
   const physicalSupports = supports.filter((s) => s.type !== 'internal_hinge');
@@ -177,23 +227,7 @@ export function solveBeamProblem(input: BeamProblemInput): BeamSolverOutput {
 
   const numEquations = 3 + internalHinges.length;
   if (unknowns.length !== numEquations) {
-    return {
-      isStaticallyDeterminate: false,
-      errorMessage: `Система статически неопределима или геометрически изменяема: неизвестных реакций ${unknowns.length}, уравнений статики ${numEquations}.`,
-      reactions: [],
-      staticsLog: {
-        fbdReplacements: [],
-        sumFxKatex: '',
-        sumFyKatex: '',
-        sumMKatex: [],
-        verificationEquationKatex: '',
-        verificationResidual: 0,
-      },
-      segments: [],
-      criticalPointsX: [],
-      extremaAndMax: { N_max_abs: 0, Q_max_abs: 0, M_max_abs: 0, x_M_max: 0 },
-      sectionDesign: selectOptimalSection(0, 0, 0, allowableStress_MPa),
-    };
+    return unsolvedBeam(`Система статически неопределима или геометрически изменяема: неизвестных реакций ${unknowns.length}, уравнений статики ${numEquations}.`, allowableStress_MPa);
   }
 
   // 2. Преобразование внешних нагрузок в сосредоточенные равнодействующие для FBD
@@ -312,23 +346,7 @@ export function solveBeamProblem(input: BeamProblemInput): BeamSolverOutput {
 
   const sol = solveLinearSystem(A_mat, b_vec);
   if (!sol) {
-    return {
-      isStaticallyDeterminate: false,
-      errorMessage: 'Система геометрически изменяема (вырожденная матрица связей).',
-      reactions: [],
-      staticsLog: {
-        fbdReplacements,
-        sumFxKatex: '',
-        sumFyKatex: '',
-        sumMKatex: [],
-        verificationEquationKatex: '',
-        verificationResidual: 0,
-      },
-      segments: [],
-      criticalPointsX: [],
-      extremaAndMax: { N_max_abs: 0, Q_max_abs: 0, M_max_abs: 0, x_M_max: 0 },
-      sectionDesign: selectOptimalSection(0, 0, 0, allowableStress_MPa),
-    };
+    return unsolvedBeam('Система геометрически изменяема (вырожденная матрица связей).', allowableStress_MPa, fbdReplacements);
   }
 
   // 4. Сборка векторов опорных реакций по узлам

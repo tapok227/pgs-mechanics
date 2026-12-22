@@ -27,6 +27,8 @@ import {
   solveDalembertLagrange,
 } from '@/core/dynamics/dalembertLagrange';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'dalembert-lagrange')!;
 const sectionMeta = getSectionMeta('dynamics');
@@ -82,9 +84,9 @@ export default function DalembertLagrangePage() {
                 ? 'border-[#B45309] bg-[#B45309] text-white shadow-xs'
                 : 'border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:bg-amber-50'
             }`}
-          >
+          ><MathText>
             {m.label}
-          </button>
+          </MathText></button>
         ))}
       </div>
 
@@ -107,27 +109,27 @@ export default function DalembertLagrangePage() {
                       ? 'border-slate-900 bg-slate-900 text-white'
                       : 'border-slate-200 bg-slate-50 text-slate-700'
                   }`}
-                >
+                ><MathText>
                   {k.label}
-                </button>
+                </MathText></button>
               ))}
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Масса m (кг)</span>
-                <input type="number" step="any" value={state.daMass} onChange={(e) => patch('daMass', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                <NumberInput type="number" step="any" value={state.daMass} onChange={(e) => patch('daMass', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
               </label>
 
               {state.daKind !== 'rot' && (
                 <>
                   <label className="space-y-1 text-xs">
-                    <span className="font-bold text-slate-700">Ускорение a_C (м/с²)</span>
-                    <input type="number" step="any" value={state.daAc} onChange={(e) => patch('daAc', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <span className="font-bold text-slate-700"><MathText>Ускорение a_C (м/с²)</MathText></span>
+                    <NumberInput type="number" step="any" value={state.daAc} onChange={(e) => patch('daAc', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs">
-                    <span className="font-bold text-slate-700">Угол a_C к X (°)</span>
-                    <input type="number" step="any" value={state.daAcAngleDeg} onChange={(e) => patch('daAcAngleDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <span className="font-bold text-slate-700"><MathText>Угол a_C к X (°)</MathText></span>
+                    <NumberInput type="number" step="any" value={state.daAcAngleDeg} onChange={(e) => patch('daAcAngleDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                 </>
               )}
@@ -135,12 +137,12 @@ export default function DalembertLagrangePage() {
               {state.daKind !== 'transl' && (
                 <>
                   <label className="space-y-1 text-xs">
-                    <span className="font-bold text-slate-700">J_C (кг·м²)</span>
-                    <input type="number" step="any" value={state.daJc} onChange={(e) => patch('daJc', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <span className="font-bold text-slate-700"><MathText>J_C (кг·м²)</MathText></span>
+                    <NumberInput type="number" step="any" value={state.daJc} onChange={(e) => patch('daJc', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Угловое ε (рад/с²)</span>
-                    <input type="number" step="any" value={state.daEpsilon} onChange={(e) => patch('daEpsilon', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.daEpsilon} onChange={(e) => patch('daEpsilon', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                 </>
               )}
@@ -148,32 +150,32 @@ export default function DalembertLagrangePage() {
               {state.daKind === 'rot' && (
                 <>
                   <label className="space-y-1 text-xs">
-                    <span className="font-bold text-slate-700">Эксцентриситет r_C (м)</span>
-                    <input type="number" step="any" value={state.daRc} onChange={(e) => patch('daRc', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <span className="font-bold text-slate-700"><MathText>Эксцентриситет r_C (м)</MathText></span>
+                    <NumberInput type="number" step="any" value={state.daRc} onChange={(e) => patch('daRc', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Угловая ω (рад/с)</span>
-                    <input type="number" step="any" value={state.daOmega} onChange={(e) => patch('daOmega', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.daOmega} onChange={(e) => patch('daOmega', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Угол луча OC (°)</span>
-                    <input type="number" step="any" value={state.daPhiAngleDeg} onChange={(e) => patch('daPhiAngleDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.daPhiAngleDeg} onChange={(e) => patch('daPhiAngleDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                 </>
               )}
 
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">Активная ΣP_x (Н)</span>
-                <input type="number" step="any" value={state.daActiveFx} onChange={(e) => patch('daActiveFx', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                <span className="font-bold text-slate-700"><MathText>Активная ΣP_x (Н)</MathText></span>
+                <NumberInput type="number" step="any" value={state.daActiveFx} onChange={(e) => patch('daActiveFx', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">Активная ΣP_y (Н)</span>
-                <input type="number" step="any" value={state.daActiveFy} onChange={(e) => patch('daActiveFy', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                <span className="font-bold text-slate-700"><MathText>Активная ΣP_y (Н)</MathText></span>
+                <NumberInput type="number" step="any" value={state.daActiveFy} onChange={(e) => patch('daActiveFy', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
               </label>
               {state.daKind !== 'transl' && (
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">Активный ΣM^a (Н·м)</span>
-                  <input type="number" step="any" value={state.daActiveMc} onChange={(e) => patch('daActiveMc', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                  <span className="font-bold text-slate-700"><MathText>Активный ΣM^a (Н·м)</MathText></span>
+                  <NumberInput type="number" step="any" value={state.daActiveMc} onChange={(e) => patch('daActiveMc', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                 </label>
               )}
             </div>
@@ -197,31 +199,31 @@ export default function DalembertLagrangePage() {
                       ? 'border-slate-900 bg-slate-900 text-white'
                       : 'border-slate-200 bg-slate-50 text-slate-700'
                   }`}
-                >
+                ><MathText>
                   {k.label}
-                </button>
+                </MathText></button>
               ))}
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Груз G (Н)</span>
-                <input type="number" step="any" value={state.vwLoadG} onChange={(e) => patch('vwLoadG', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                <NumberInput type="number" step="any" value={state.vwLoadG} onChange={(e) => patch('vwLoadG', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
               </label>
 
               {state.vwKind === 'lever' && (
                 <>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Плечо груза a (м)</span>
-                    <input type="number" step="any" value={state.vwArmA} onChange={(e) => patch('vwArmA', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.vwArmA} onChange={(e) => patch('vwArmA', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Плечо силы b (м)</span>
-                    <input type="number" step="any" value={state.vwArmB} onChange={(e) => patch('vwArmB', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.vwArmB} onChange={(e) => patch('vwArmB', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Угол силы P (°)</span>
-                    <input type="number" step="any" value={state.vwEffortAngleDeg} onChange={(e) => patch('vwEffortAngleDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.vwEffortAngleDeg} onChange={(e) => patch('vwEffortAngleDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                 </>
               )}
@@ -230,7 +232,7 @@ export default function DalembertLagrangePage() {
                 <>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Угол клина α (°)</span>
-                    <input type="number" step="any" value={state.vwSlopeDeg} onChange={(e) => patch('vwSlopeDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.vwSlopeDeg} onChange={(e) => patch('vwSlopeDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs sm:col-span-2">
                     <span className="font-bold text-slate-700">Направление силы P</span>
@@ -250,11 +252,11 @@ export default function DalembertLagrangePage() {
                 <>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Кратность k</span>
-                    <input type="number" min={1} max={12} step={1} value={state.vwPulleyK} onChange={(e) => patch('vwPulleyK', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" min={1} max={12} step={1} value={state.vwPulleyK} onChange={(e) => patch('vwPulleyK', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">КПД η (0.1–1)</span>
-                    <input type="number" min={0.1} max={1} step={0.05} value={state.vwPulleyEta} onChange={(e) => patch('vwPulleyEta', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" min={0.1} max={1} step={0.05} value={state.vwPulleyEta} onChange={(e) => patch('vwPulleyEta', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                 </>
               )}
@@ -279,9 +281,9 @@ export default function DalembertLagrangePage() {
                       ? 'border-slate-900 bg-slate-900 text-white'
                       : 'border-slate-200 bg-slate-50 text-slate-700'
                   }`}
-                >
+                ><MathText>
                   {k.label}
-                </button>
+                </MathText></button>
               ))}
             </div>
 
@@ -290,33 +292,33 @@ export default function DalembertLagrangePage() {
                 <>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Масса m₁ (кг)</span>
-                    <input type="number" step="any" value={state.geM1} onChange={(e) => patch('geM1', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.geM1} onChange={(e) => patch('geM1', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Масса m₂ (кг)</span>
-                    <input type="number" step="any" value={state.geM2} onChange={(e) => patch('geM2', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.geM2} onChange={(e) => patch('geM2', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                 </>
               )}
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">
+                <span className="font-bold text-slate-700"><MathText>
                   {state.geKind === 'rolling_slope' ? 'Масса катка m (кг)' : 'Масса блока m_б (кг)'}
-                </span>
-                <input type="number" step="any" value={state.geMDrum} onChange={(e) => patch('geMDrum', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                </MathText></span>
+                <NumberInput type="number" step="any" value={state.geMDrum} onChange={(e) => patch('geMDrum', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Радиус R (м)</span>
-                <input type="number" step="any" value={state.geRadius} onChange={(e) => patch('geRadius', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                <NumberInput type="number" step="any" value={state.geRadius} onChange={(e) => patch('geRadius', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
               </label>
               {state.geKind !== 'atwood' && (
                 <>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Угол склона α (°)</span>
-                    <input type="number" step="any" value={state.geSlopeDeg} onChange={(e) => patch('geSlopeDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="any" value={state.geSlopeDeg} onChange={(e) => patch('geSlopeDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Коэф. трения f</span>
-                    <input type="number" step="0.01" value={state.geFriction} onChange={(e) => patch('geFriction', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                    <NumberInput type="number" step="0.01" value={state.geFriction} onChange={(e) => patch('geFriction', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                   </label>
                 </>
               )}
@@ -342,7 +344,7 @@ export default function DalembertLagrangePage() {
       {!result.ok && (
         <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{result.error}</span>
+          <span><MathText>{result.error}</MathText></span>
         </div>
       )}
 

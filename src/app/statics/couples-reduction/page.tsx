@@ -21,6 +21,8 @@ import {
   solvePoinsot,
 } from '@/core/statics/couplesReduction';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'couples-reduction')!;
 const sectionMeta = getSectionMeta('statics');
@@ -112,9 +114,9 @@ export default function CouplesReductionPage() {
                 ? 'border-[#065F46] bg-[#065F46] text-white'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
-          >
+          ><MathText>
             {tab.label}
-          </button>
+          </MathText></button>
         ))}
       </div>
 
@@ -173,7 +175,7 @@ export default function CouplesReductionPage() {
                 {state.poinsot.forces.map((f) => (
                   <div key={f.id} className="rounded-lg border border-slate-200 p-2 text-[11px]">
                     <div className="mb-1.5 flex items-center justify-between">
-                      <span className="font-bold text-slate-800">{f.label}</span>
+                      <span className="font-bold text-slate-800"><MathText>{f.label}</MathText></span>
                       <button
                         type="button"
                         onClick={() =>
@@ -197,7 +199,7 @@ export default function CouplesReductionPage() {
                         (field) => (
                           <label key={field}>
                             <span className="text-slate-500">{field}</span>
-                            <input
+                            <NumberInput
                               type="number"
                               step="0.5"
                               value={f[field]}
@@ -255,10 +257,10 @@ export default function CouplesReductionPage() {
                 <div className="text-xs font-bold text-slate-700">Свободные пары сил (кН·м)</div>
                 {state.poinsot.couples.map((c) => (
                   <div key={c.id} className="flex items-center gap-2 text-xs">
-                    <span className="w-8 font-bold">{c.label}</span>
+                    <span className="w-8 font-bold"><MathText>{c.label}</MathText></span>
                     {state.poinsot.dim === '3d' && (
                       <>
-                        <input
+                        <NumberInput
                           type="number"
                           value={c.mx}
                           onChange={(e) => {
@@ -276,7 +278,7 @@ export default function CouplesReductionPage() {
                           className="w-16 rounded border border-slate-200 px-1.5 py-1 font-mono"
                           placeholder="Mx"
                         />
-                        <input
+                        <NumberInput
                           type="number"
                           value={c.my}
                           onChange={(e) => {
@@ -296,7 +298,7 @@ export default function CouplesReductionPage() {
                         />
                       </>
                     )}
-                    <input
+                    <NumberInput
                       type="number"
                       value={c.mz}
                       onChange={(e) => {
@@ -402,8 +404,8 @@ export default function CouplesReductionPage() {
                   </svg>
                 ) : (
                   <div className="space-y-2 rounded-lg bg-slate-50 p-4 text-sm">
-                    <div className="font-bold text-slate-800">{poinsotRes.caseTitle}</div>
-                    <p className="text-xs text-slate-600">{poinsotRes.caseDescription}</p>
+                    <div className="font-bold text-slate-800"><MathText>{poinsotRes.caseTitle}</MathText></div>
+                    <p className="text-xs text-slate-600"><MathText>{poinsotRes.caseDescription}</MathText></p>
                     {poinsotRes.caseNumber === 5 && (
                       <div className="grid grid-cols-2 gap-3 pt-2">
                         <MetricCard label="Минимальный момент M_min" value={fmtNum(poinsotRes.mMin ?? 0, 3)} unit="кН·м" accent="amber" />
@@ -460,8 +462,8 @@ export default function CouplesReductionPage() {
                 ] as const
               ).map((f) => (
                 <label key={f.k}>
-                  <span className="text-slate-500">{f.label}</span>
-                  <input
+                  <span className="text-slate-500"><MathText>{f.label}</MathText></span>
+                  <NumberInput
                     type="number"
                     step="0.5"
                     value={state.parallel[f.k]}
@@ -535,8 +537,8 @@ export default function CouplesReductionPage() {
           <div className="space-y-2">
             {state.couplesSum.couples.map((c) => (
               <div key={c.id} className="grid grid-cols-5 items-center gap-2 text-xs">
-                <span className="font-bold">{c.label}</span>
-                <input
+                <span className="font-bold"><MathText>{c.label}</MathText></span>
+                <NumberInput
                   type="number"
                   value={c.mx}
                   onChange={(e) => {
@@ -553,7 +555,7 @@ export default function CouplesReductionPage() {
                   }}
                   className="rounded border border-slate-200 px-2 py-1 font-mono"
                 />
-                <input
+                <NumberInput
                   type="number"
                   value={c.my}
                   onChange={(e) => {
@@ -570,7 +572,7 @@ export default function CouplesReductionPage() {
                   }}
                   className="rounded border border-slate-200 px-2 py-1 font-mono"
                 />
-                <input
+                <NumberInput
                   type="number"
                   value={c.mz}
                   onChange={(e) => {

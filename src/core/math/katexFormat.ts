@@ -42,3 +42,27 @@ export function fmtLineEq(A: number, B: number, C: number, decimals = 3): string
 
   return `${parts.join('')} = 0`;
 }
+
+/**
+ * Обозначение из пользовательской метки с добавочным индексом: («P_1», «x») → P_{1x}.
+ * Без этого метка с «_» дает двойной нижний индекс и KaTeX не рисует формулу.
+ */
+export function texSym(label: string, sub = ''): string {
+  const clean = label.replace(/[\\{}$^#%&~\s]/g, '');
+  const cut = clean.indexOf('_');
+  const base = (cut === -1 ? clean : clean.slice(0, cut)) || 'F';
+  const index = (cut === -1 ? '' : clean.slice(cut + 1).replace(/_/g, '')) + sub;
+  return index ? `${base}_{${index}}` : base;
+}
+
+/**
+ * Произвольный текст для формулы. «_индекс» становится нижним индексом,
+ * остальные служебные символы TeX убираются.
+ */
+export function texText(text: string): string {
+  const clean = text.replace(/[\\{}$^#%&~]/g, ' ');
+  const body = clean.replace(/_([A-Za-zА-Яа-я0-9]*)/g, (_, sub: string) =>
+    sub ? `}_{\\text{${sub}}}\\text{` : ' '
+  );
+  return `\\text{${body}}`;
+}

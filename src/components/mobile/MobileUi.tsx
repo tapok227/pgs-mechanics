@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { ChevronDown, Minus, Plus, Trash2 } from 'lucide-react';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 /**
  * Сенсорные UI-примитивы для мобильного режима (< 768px).
@@ -91,9 +93,9 @@ export const MobileAccordionCard: React.FC<MobileAccordionCardProps> = ({
           }`}
         />
         <div className="min-w-0">
-          <div className="text-[15px] font-bold leading-snug text-[#1F2937]">{title}</div>
+          <div className="text-[15px] font-bold leading-snug text-[#1F2937]"><MathText>{title}</MathText></div>
           {subtitle && (
-            <div className="mt-0.5 text-xs leading-snug text-gray-600">{subtitle}</div>
+            <div className="mt-0.5 text-xs leading-snug text-gray-600"><MathText>{subtitle}</MathText></div>
           )}
         </div>
       </button>
@@ -152,7 +154,7 @@ export const MobileNumberField: React.FC<MobileNumberFieldProps> = ({
   return (
     <label className="block">
       <span className="mb-1 block text-xs font-semibold text-gray-600">
-        {label}
+        <MathText>{label}</MathText>
         {unit && <span className="font-normal text-gray-500"> ({unit})</span>}
       </span>
       <div className="flex items-stretch gap-1.5">
@@ -164,7 +166,7 @@ export const MobileNumberField: React.FC<MobileNumberFieldProps> = ({
         >
           <Minus className="h-4 w-4" />
         </button>
-        <input
+        <NumberInput
           type="number"
           inputMode="decimal"
           step={step}
@@ -193,7 +195,7 @@ export const MobileTextField: React.FC<{
   onChange: (v: string) => void;
 }> = ({ label, value, onChange }) => (
   <label className="block">
-    <span className="mb-1 block text-xs font-semibold text-gray-600">{label}</span>
+    <span className="mb-1 block text-xs font-semibold text-gray-600"><MathText>{label}</MathText></span>
     <input
       type="text"
       value={value}
@@ -210,7 +212,7 @@ export const MobileSelectField: React.FC<{
   options: Array<{ value: string; label: string }>;
 }> = ({ label, value, onChange, options }) => (
   <label className="block">
-    <span className="mb-1 block text-xs font-semibold text-gray-600">{label}</span>
+    <span className="mb-1 block text-xs font-semibold text-gray-600"><MathText>{label}</MathText></span>
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -254,7 +256,7 @@ export function MobileChoiceGroup<T extends string | number>({
     columns === 4 ? 'grid-cols-4' : columns === 3 ? 'grid-cols-3' : 'grid-cols-2';
   return (
     <div>
-      {label && <span className="mb-1 block text-xs font-semibold text-gray-600">{label}</span>}
+      {label && <span className="mb-1 block text-xs font-semibold text-gray-600"><MathText>{label}</MathText></span>}
       <div role="group" aria-label={label} className={`grid gap-1.5 ${colsClass}`}>
         {options.map((o) => {
           const isActive = o.value === value;
@@ -270,9 +272,9 @@ export function MobileChoiceGroup<T extends string | number>({
                   ? activeClass
                   : 'border-gray-300 bg-white text-[#1F2937] active:bg-gray-100'
               }`}
-            >
+            ><MathText>
               {o.label}
-            </button>
+            </MathText></button>
           );
         })}
       </div>
@@ -290,7 +292,7 @@ export const MobileSectionHeader: React.FC<{
   colorClass?: string;
 }> = ({ title, count, colorClass = 'text-[#1F2937]' }) => (
   <div className="flex items-center justify-between px-1">
-    <h4 className={`text-xs font-extrabold uppercase tracking-wider ${colorClass}`}>{title}</h4>
+    <h4 className={`text-xs font-extrabold uppercase tracking-wider ${colorClass}`}><MathText>{title}</MathText></h4>
     {count !== undefined && (
       <span className="rounded-full bg-gray-200 px-2 py-0.5 font-mono text-[11px] font-bold text-gray-700">
         {count}
@@ -310,7 +312,7 @@ export const MobileAddButton: React.FC<{
     className={`flex h-13 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white text-[15px] font-extrabold transition active:scale-[0.99] ${colorClass}`}
   >
     <Plus className="h-5 w-5" />
-    <span>{label.startsWith('+') ? label : `+ ${label}`}</span>
+    <span><MathText>{label.replace(/^\+\s*/, '')}</MathText></span>
   </button>
 );
 

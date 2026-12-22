@@ -21,6 +21,8 @@ import {
   solveRelativeDynamics,
 } from '@/core/dynamics/relativeDynamics';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'relative-dynamics')!;
 const sectionMeta = getSectionMeta('dynamics');
@@ -80,8 +82,8 @@ export default function RelativeDynamicsPage() {
                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                <div className="text-xs font-bold">{c.shortLabel}</div>
-                <div className="mt-0.5 text-[10px] text-slate-500">{c.condition}</div>
+                <div className="text-xs font-bold"><MathText>{c.shortLabel}</MathText></div>
+                <div className="mt-0.5 text-[10px] text-slate-500"><MathText>{c.condition}</MathText></div>
               </button>
             );
           })}
@@ -126,7 +128,7 @@ export default function RelativeDynamicsPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <label className="space-y-1 text-xs">
             <span className="font-bold text-slate-700">Масса m (кг)</span>
-            <input
+            <NumberInput
               type="number"
               step="0.5"
               min="0.05"
@@ -137,7 +139,7 @@ export default function RelativeDynamicsPage() {
           </label>
           <label className="space-y-1 text-xs">
             <span className="font-bold text-slate-700">g (м/с²)</span>
-            <input
+            <NumberInput
               type="number"
               step="0.01"
               value={state.g}
@@ -148,8 +150,8 @@ export default function RelativeDynamicsPage() {
 
           {state.caseId === 'rect-accel' && (
             <label className="space-y-1 text-xs">
-              <span className="font-bold text-slate-700">Ускорение a_e (м/с²)</span>
-              <input
+              <span className="font-bold text-slate-700"><MathText>Ускорение a_e (м/с²)</MathText></span>
+              <NumberInput
                 type="number"
                 step="0.5"
                 value={state.aE}
@@ -162,8 +164,8 @@ export default function RelativeDynamicsPage() {
           {state.caseId === 'curv-transl' && (
             <>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">Скорость v_e (м/с)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>Скорость v_e (м/с)</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.vE}
@@ -172,8 +174,8 @@ export default function RelativeDynamicsPage() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">Радиус ρ_e (м)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>Радиус ρ_e (м)</MathText></span>
+                <NumberInput
                   type="number"
                   step="1"
                   min="0.1"
@@ -183,8 +185,8 @@ export default function RelativeDynamicsPage() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">Касат. ускор. a_e^τ (м/с²)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>Касат. ускор. a_e^τ (м/с²)</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.aETau}
@@ -198,8 +200,8 @@ export default function RelativeDynamicsPage() {
           {isRotCase && (
             <>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">Угл. скорость ω_e (рад/с)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>Угл. скорость ω_e (рад/с)</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.omegaE}
@@ -209,7 +211,7 @@ export default function RelativeDynamicsPage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Расстояние до оси h (м)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="0.1"
                   min="0"
@@ -220,8 +222,8 @@ export default function RelativeDynamicsPage() {
               </label>
               {(state.caseId === 'rot-nonuniform-rest' || state.caseId === 'rot-moving') && (
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">Угл. ускор. ε_e (рад/с²)</span>
-                  <input
+                  <span className="font-bold text-slate-700"><MathText>Угл. ускор. ε_e (рад/с²)</MathText></span>
+                  <NumberInput
                     type="number"
                     step="0.5"
                     value={state.epsE}
@@ -233,8 +235,8 @@ export default function RelativeDynamicsPage() {
               {state.caseId === 'rot-moving' && (
                 <>
                   <label className="space-y-1 text-xs">
-                    <span className="font-bold text-slate-700">Отн. скорость v_r (м/с)</span>
-                    <input
+                    <span className="font-bold text-slate-700"><MathText>Отн. скорость v_r (м/с)</MathText></span>
+                    <NumberInput
                       type="number"
                       step="0.5"
                       value={state.vR}
@@ -243,8 +245,8 @@ export default function RelativeDynamicsPage() {
                     />
                   </label>
                   <label className="space-y-1 text-xs">
-                    <span className="font-bold text-slate-700">Угол α(ω_e, v_r) (°)</span>
-                    <input
+                    <span className="font-bold text-slate-700"><MathText>Угол α(ω_e, v_r) (°)</MathText></span>
+                    <NumberInput
                       type="number"
                       step="5"
                       min="0"
@@ -262,7 +264,7 @@ export default function RelativeDynamicsPage() {
           {state.mode === 'motion' && !isRotCase && (
             <label className="space-y-1 text-xs">
               <span className="font-bold text-slate-700">Активная сила Pₓ (Н)</span>
-              <input
+              <NumberInput
                 type="number"
                 step="1"
                 value={state.activeForceX}
@@ -277,7 +279,7 @@ export default function RelativeDynamicsPage() {
       {!result.ok && (
         <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{result.error}</span>
+          <span><MathText>{result.error}</MathText></span>
         </div>
       )}
 
@@ -304,9 +306,9 @@ export default function RelativeDynamicsPage() {
             subtitle={result.caseMeta.title}
             legend={
               <>
-                <span className="font-bold text-[#BE123C]">— Φ_e (переносная)</span>
-                <span className="font-bold text-[#4338CA]">— Φ_k (Кориолиса)</span>
-                <span className="font-bold text-[#1D4ED8]">— a_e / v_r</span>
+                <span className="font-bold text-[#BE123C]"><MathText>— Φ_e (переносная)</MathText></span>
+                <span className="font-bold text-[#4338CA]"><MathText>— Φ_k (Кориолиса)</MathText></span>
+                <span className="font-bold text-[#1D4ED8]"><MathText>— a_e / v_r</MathText></span>
               </>
             }
           >

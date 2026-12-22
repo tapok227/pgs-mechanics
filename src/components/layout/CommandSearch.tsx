@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Calculator, Layers, Search, X } from 'lucide-react';
 import { getAllSearchItems, getSectionMeta, SearchItem } from '@/data/catalog';
+import { MathText } from '@/components/ui/MathText';
 
 interface CommandSearchProps {
   open: boolean;
@@ -135,13 +136,13 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({ open, onClose }) =
                           >
                             {item.code}
                           </span>
-                          <span className="truncate text-sm font-semibold text-slate-900">
+                          <span className="truncate text-sm font-semibold text-slate-900"><MathText>
                             {item.title}
-                          </span>
+                          </MathText></span>
                         </div>
-                        <div className="mt-0.5 truncate text-xs text-slate-500">
+                        <div className="mt-0.5 truncate text-xs text-slate-500"><MathText>
                           {item.subtitle}
-                        </div>
+                        </MathText></div>
                       </div>
                       <span className="hidden shrink-0 rounded border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 sm:inline-block">
                         {item.kind === 'theory'

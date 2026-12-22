@@ -20,6 +20,8 @@ import {
   solvePlanarMotion,
 } from '@/core/kinematics/planarMotion';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'planar-motion')!;
 const sectionMeta = getSectionMeta('kinematics');
@@ -107,7 +109,7 @@ export default function PlanarMotionPage() {
                   : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
               }`}
             >
-              {item.l}
+              <MathText>{item.l}</MathText>
             </button>
           ))}
         </div>
@@ -116,7 +118,7 @@ export default function PlanarMotionPage() {
       {!result.ok && (
         <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-          <div>{result.error}</div>
+          <div><MathText>{result.error}</MathText></div>
         </div>
       )}
 
@@ -198,8 +200,8 @@ export default function PlanarMotionPage() {
                 ] as const
               ).map((f) => (
                 <label key={f.k}>
-                  <span className="text-slate-500">{f.l}</span>
-                  <input
+                  <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                  <NumberInput
                     type="number"
                     step="0.5"
                     value={state.case1[f.k]}
@@ -228,8 +230,8 @@ export default function PlanarMotionPage() {
                 ] as const
               ).map((f) => (
                 <label key={f.k}>
-                  <span className="text-slate-500">{f.l}</span>
-                  <input
+                  <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                  <NumberInput
                     type="number"
                     step="0.5"
                     value={state.case2[f.k]}
@@ -257,8 +259,8 @@ export default function PlanarMotionPage() {
                 ] as const
               ).map((f) => (
                 <label key={f.k}>
-                  <span className="text-slate-500">{f.l}</span>
-                  <input
+                  <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                  <NumberInput
                     type="number"
                     step="1"
                     value={state.case3[f.k]}
@@ -287,8 +289,8 @@ export default function PlanarMotionPage() {
                 ] as const
               ).map((f) => (
                 <label key={f.k}>
-                  <span className="text-slate-500">{f.l}</span>
-                  <input
+                  <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                  <NumberInput
                     type="number"
                     step="0.5"
                     value={state.case4[f.k]}
@@ -316,7 +318,7 @@ export default function PlanarMotionPage() {
                 ] as const
               ).map((f) => (
                 <label key={f.k} className="block">
-                  <span className="text-slate-500">{f.l}</span>
+                  <span className="text-slate-500"><MathText>{f.l}</MathText></span>
                   <input
                     type="text"
                     value={state.case5[f.k]}
@@ -340,8 +342,8 @@ export default function PlanarMotionPage() {
                   ] as const
                 ).map((f) => (
                   <label key={f.k}>
-                    <span className="text-slate-500">{f.l}</span>
-                    <input
+                    <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                    <NumberInput
                       type="number"
                       step="0.2"
                       value={state.case5[f.k]}
@@ -375,8 +377,8 @@ export default function PlanarMotionPage() {
                 ] as const
               ).map((f) => (
                 <label key={f.k}>
-                  <span className="text-slate-500">{f.l}</span>
-                  <input
+                  <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                  <NumberInput
                     type="number"
                     step="0.5"
                     value={state.mcu[f.k]}
@@ -560,8 +562,8 @@ export default function PlanarMotionPage() {
                 subtitle={`Угол отклонения ускорения μ = ${fmtNum(result.muDeg, 2)}°`}
                 legend={
                   <>
-                    <span className="font-semibold text-[#1D4ED8]">● a_A</span>
-                    <span className="font-semibold text-[#BE123C]">● a_B</span>
+                    <span className="font-semibold text-[#1D4ED8]"><MathText>● a_A</MathText></span>
+                    <span className="font-semibold text-[#BE123C]"><MathText>● a_B</MathText></span>
                     <span className="font-semibold text-[#4338CA]">● Q (МЦУ)</span>
                   </>
                 }

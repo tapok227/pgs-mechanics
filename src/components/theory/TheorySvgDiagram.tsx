@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { TheoryDiagramKind } from '@/data/theoryTypes';
+import { MathText, SvgMathText } from '@/components/ui/MathText';
+import { useTidyLabels } from '@/components/ui/useTidyLabels';
 
 interface TheorySvgDiagramProps {
   kind: TheoryDiagramKind;
@@ -39,15 +41,15 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <circle cx="75" cy="104" r="3" fill="#fff" stroke="#334155" strokeWidth="1.5" />
           <circle cx="95" cy="104" r="3" fill="#fff" stroke="#334155" strokeWidth="1.5" />
           <line x1="85" y1="70" x2="85" y2="34" stroke="#065f46" strokeWidth="2.5" markerEnd="url(#th-arrow-em)" />
-          <text x="93" y="45" className="fill-[#065f46] text-[12px] font-bold">R_y</text>
+          <text x="93" y="45" className="fill-[#065f46] text-[12px] font-bold"><SvgMathText>R_y</SvgMathText></text>
 
           <text x="260" y="22" textAnchor="middle" className="fill-slate-700 text-[11px] font-bold">Неподвижный шарнир (2)</text>
           <polygon points="260,70 242,102 278,102" fill="#e2e8f0" stroke="#334155" strokeWidth="2" />
           <line x1="234" y1="102" x2="286" y2="102" stroke="#334155" strokeWidth="2.5" />
           <line x1="260" y1="70" x2="260" y2="34" stroke="#065f46" strokeWidth="2.5" markerEnd="url(#th-arrow-em)" />
           <line x1="260" y1="70" x2="306" y2="70" stroke="#065f46" strokeWidth="2.5" markerEnd="url(#th-arrow-em)" />
-          <text x="268" y="45" className="fill-[#065f46] text-[12px] font-bold">R_y</text>
-          <text x="294" y="63" className="fill-[#065f46] text-[12px] font-bold">R_x</text>
+          <text x="268" y="45" className="fill-[#065f46] text-[12px] font-bold"><SvgMathText>R_y</SvgMathText></text>
+          <text x="294" y="63" className="fill-[#065f46] text-[12px] font-bold"><SvgMathText>R_x</SvgMathText></text>
 
           <text x="435" y="22" textAnchor="middle" className="fill-slate-700 text-[11px] font-bold">Жёсткая заделка (3)</text>
           <rect x="394" y="40" width="12" height="68" fill="#cbd5e1" stroke="#334155" strokeWidth="1.5" />
@@ -55,9 +57,9 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <line x1="406" y1="74" x2="406" y2="34" stroke="#065f46" strokeWidth="2.5" markerEnd="url(#th-arrow-em)" />
           <line x1="406" y1="74" x2="452" y2="74" stroke="#065f46" strokeWidth="2.5" markerEnd="url(#th-arrow-em)" />
           <path d="M 418 52 A 22 22 0 1 0 426 96" fill="none" stroke="#dc2626" strokeWidth="2" markerEnd="url(#th-arrow-rd)" />
-          <text x="413" y="44" className="fill-[#065f46] text-[11px] font-bold">R_y</text>
-          <text x="444" y="66" className="fill-[#065f46] text-[11px] font-bold">R_x</text>
-          <text x="440" y="102" className="fill-red-600 text-[11px] font-bold">M_A</text>
+          <text x="413" y="44" className="fill-[#065f46] text-[11px] font-bold"><SvgMathText>R_y</SvgMathText></text>
+          <text x="444" y="66" className="fill-[#065f46] text-[11px] font-bold"><SvgMathText>R_x</SvgMathText></text>
+          <text x="440" y="102" className="fill-red-600 text-[11px] font-bold"><SvgMathText>M_A</SvgMathText></text>
         </>
       );
 
@@ -100,7 +102,7 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <text x="195" y="54" className="fill-[#1d4ed8] text-[12px] font-bold">r</text>
           <line x1="155" y1="40" x2="177" y2="108" stroke="#dc2626" strokeWidth="2" strokeDasharray="4,3" />
           <text x="148" y="82" className="fill-red-600 text-[12px] font-bold">d</text>
-          <text x="360" y="106" className="fill-slate-600 text-[11px] font-semibold">M_O = r × P = ±P·d</text>
+          <text x="360" y="106" className="fill-slate-600 text-[11px] font-semibold"><SvgMathText>M_O = r × P = ±P·d</SvgMathText></text>
         </>
       );
 
@@ -129,7 +131,7 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <line x1="145" y1="64" x2="225" y2="64" stroke="#065f46" strokeWidth="2.8" markerEnd="url(#th-arrow-em)" />
           <text x="206" y="54" className="fill-[#065f46] text-[12px] font-bold">R*</text>
           <path d="M 122 44 A 30 30 0 1 1 122 84" fill="none" stroke="#dc2626" strokeWidth="2.4" markerEnd="url(#th-arrow-rd)" />
-          <text x="82" y="42" className="fill-red-600 text-[11px] font-bold">M_O*</text>
+          <text x="82" y="42" className="fill-red-600 text-[11px] font-bold"><SvgMathText>M_O*</SvgMathText></text>
 
           <g className="text-[11px] fill-slate-700">
             <text x="275" y="24" className="font-bold fill-slate-900">5 случаев Пуансо:</text>
@@ -158,8 +160,8 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <text x="335" y="40" textAnchor="middle" className="fill-[#1d4ed8] text-[11px] font-bold">q</text>
           <line x1="80" y1="112" x2="80" y2="74" stroke="#065f46" strokeWidth="2.4" markerEnd="url(#th-arrow-em)" />
           <line x1="430" y1="112" x2="430" y2="74" stroke="#065f46" strokeWidth="2.4" markerEnd="url(#th-arrow-em)" />
-          <text x="90" y="110" className="fill-[#065f46] text-[11px] font-bold">R_A</text>
-          <text x="396" y="110" className="fill-[#065f46] text-[11px] font-bold">R_B</text>
+          <text x="90" y="110" className="fill-[#065f46] text-[11px] font-bold"><SvgMathText>R_A</SvgMathText></text>
+          <text x="396" y="110" className="fill-[#065f46] text-[11px] font-bold"><SvgMathText>R_B</SvgMathText></text>
         </>
       );
 
@@ -194,11 +196,11 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <polygon points="210,76 194,104 226,104" fill="#cbd5e1" stroke="#334155" strokeWidth="2" />
           <line x1="115" y1="30" x2="115" y2="70" stroke="#065f46" strokeWidth="2.6" markerEnd="url(#th-arrow-em)" />
           <line x1="385" y1="30" x2="385" y2="70" stroke="#dc2626" strokeWidth="2.6" markerEnd="url(#th-arrow-rd)" />
-          <text x="123" y="42" className="fill-[#065f46] text-[12px] font-bold">G_уд</text>
-          <text x="342" y="42" className="fill-red-600 text-[12px] font-bold">Q_опр</text>
+          <text x="123" y="42" className="fill-[#065f46] text-[12px] font-bold"><SvgMathText>G_уд</SvgMathText></text>
+          <text x="342" y="42" className="fill-red-600 text-[12px] font-bold"><SvgMathText>Q_опр</SvgMathText></text>
           <text x="162" y="90" textAnchor="middle" className="fill-slate-600 text-[11px] font-bold">a₁</text>
           <text x="300" y="90" textAnchor="middle" className="fill-slate-600 text-[11px] font-bold">a₂</text>
-          <text x="210" y="118" textAnchor="middle" className="fill-slate-700 text-[11px] font-bold">ребро B · k = M_уд / M_опр</text>
+          <text x="210" y="118" textAnchor="middle" className="fill-slate-700 text-[11px] font-bold"><SvgMathText>ребро B · k = M_уд / M_опр</SvgMathText></text>
         </>
       );
 
@@ -217,7 +219,7 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <text x="252" y="85" className="fill-red-600 text-[11px] font-bold">P</text>
           <g className="text-[11px] fill-slate-700">
             <text x="305" y="44" className="font-bold fill-slate-900">tg φ = f</text>
-            <text x="305" y="64">F_тр ≤ f·N</text>
+            <text x="305" y="64"><SvgMathText>F_тр ≤ f·N</SvgMathText></text>
             <text x="305" y="84">Качение: P = δ·N/R</text>
           </g>
         </>
@@ -246,9 +248,9 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <path d="M 80 104 Q 210 10 380 96" fill="none" stroke="#475569" strokeWidth="2.2" />
           <circle cx="218" cy="52" r="5" fill="#0f172a" />
           <line x1="218" y1="52" x2="310" y2="48" stroke="#1d4ed8" strokeWidth="2.6" markerEnd="url(#th-arrow-bl)" />
-          <text x="315" y="52" className="fill-[#1d4ed8] text-[12px] font-bold">v, a_τ</text>
+          <text x="315" y="52" className="fill-[#1d4ed8] text-[12px] font-bold"><SvgMathText>v, a_τ</SvgMathText></text>
           <line x1="218" y1="52" x2="215" y2="108" stroke="#065f46" strokeWidth="2.4" markerEnd="url(#th-arrow-em)" />
-          <text x="223" y="106" className="fill-[#065f46] text-[12px] font-bold">a_n = v²/ρ</text>
+          <text x="223" y="106" className="fill-[#065f46] text-[12px] font-bold"><SvgMathText>a_n = v²/ρ</SvgMathText></text>
           <line x1="218" y1="52" x2="278" y2="92" stroke="#dc2626" strokeWidth="2.4" markerEnd="url(#th-arrow-rd)" />
           <text x="284" y="96" className="fill-red-600 text-[12px] font-bold">a</text>
         </>
@@ -265,7 +267,7 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <circle cx="254" cy="64" r="4" fill="#1d4ed8" />
           <line x1="254" y1="64" x2="254" y2="18" stroke="#1d4ed8" strokeWidth="2.5" markerEnd="url(#th-arrow-bl)" />
           <line x1="254" y1="64" x2="216" y2="64" stroke="#065f46" strokeWidth="2.2" markerEnd="url(#th-arrow-em)" />
-          <text x="262" y="26" className="fill-[#1d4ed8] text-[11px] font-bold">v=ωR, a_τ=εR</text>
+          <text x="262" y="26" className="fill-[#1d4ed8] text-[11px] font-bold"><SvgMathText>v=ωR, a_τ=εR</SvgMathText></text>
           <text x="330" y="52" className="fill-slate-700 text-[11px] font-bold">ω·ε &gt; 0: ускоренное</text>
           <text x="330" y="72" className="fill-slate-700 text-[11px] font-bold">ω·ε &lt; 0: замедленное</text>
         </>
@@ -277,12 +279,12 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <circle cx="205" cy="60" r="42" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
           <line x1="80" y1="102" x2="340" y2="102" stroke="#334155" strokeWidth="2.4" />
           <circle cx="205" cy="102" r="4.5" fill="#dc2626" />
-          <text x="205" y="118" textAnchor="middle" className="fill-red-600 text-[11px] font-bold">P (МЦС, v_P = 0)</text>
+          <text x="205" y="118" textAnchor="middle" className="fill-red-600 text-[11px] font-bold"><SvgMathText>P (МЦС, v_P = 0)</SvgMathText></text>
           <circle cx="205" cy="60" r="3.5" fill="#0f172a" />
           <line x1="205" y1="60" x2="262" y2="60" stroke="#1d4ed8" strokeWidth="2.4" markerEnd="url(#th-arrow-bl)" />
-          <text x="268" y="64" className="fill-[#1d4ed8] text-[11px] font-bold">v_O = ωR</text>
+          <text x="268" y="64" className="fill-[#1d4ed8] text-[11px] font-bold"><SvgMathText>v_O = ωR</SvgMathText></text>
           <line x1="205" y1="18" x2="318" y2="18" stroke="#065f46" strokeWidth="2.6" markerEnd="url(#th-arrow-em)" />
-          <text x="324" y="22" className="fill-[#065f46] text-[11px] font-bold">v_B = 2ωR</text>
+          <text x="324" y="22" className="fill-[#065f46] text-[11px] font-bold"><SvgMathText>v_B = 2ωR</SvgMathText></text>
         </>
       );
 
@@ -291,13 +293,13 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
         <>
           <line x1="160" y1="66" x2="268" y2="66" stroke="#1d4ed8" strokeWidth="2.6" markerEnd="url(#th-arrow-bl)" />
           <circle cx="160" cy="66" r="4.5" fill="#0f172a" />
-          <text x="274" y="70" className="fill-[#1d4ed8] text-[12px] font-bold">v_r</text>
+          <text x="274" y="70" className="fill-[#1d4ed8] text-[12px] font-bold"><SvgMathText>v_r</SvgMathText></text>
           <line x1="160" y1="66" x2="160" y2="16" stroke="#dc2626" strokeWidth="2.8" markerEnd="url(#th-arrow-rd)" />
-          <text x="168" y="26" className="fill-red-600 text-[12px] font-bold">a_k = 2ω_e·v_r</text>
+          <text x="168" y="26" className="fill-red-600 text-[12px] font-bold"><SvgMathText>a_k = 2ω_e·v_r</SvgMathText></text>
           <path d="M 206 66 A 46 46 0 0 0 160 20" fill="none" stroke="#b45309" strokeWidth="1.8" strokeDasharray="4,3" markerEnd="url(#th-arrow-am)" />
           <text x="198" y="34" className="fill-amber-700 text-[10px] font-bold">поворот 90°</text>
           <text x="340" y="54" className="fill-slate-700 text-[11px] font-bold">Правило Жуковского:</text>
-          <text x="340" y="72" className="fill-slate-600 text-[10px]">по направлению ω_e</text>
+          <text x="340" y="72" className="fill-slate-600 text-[10px]"><SvgMathText>по направлению ω_e</SvgMathText></text>
         </>
       );
 
@@ -328,10 +330,10 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <line x1="130" y1="64" x2="280" y2="64" stroke="#475569" strokeWidth="3" />
           <circle cx="240" cy="64" r="9" fill="#fef3c7" stroke="#b45309" strokeWidth="2" />
           <line x1="249" y1="64" x2="322" y2="64" stroke="#dc2626" strokeWidth="2.6" markerEnd="url(#th-arrow-rd)" />
-          <text x="278" y="54" className="fill-red-600 text-[11px] font-bold">Φ_e^n = mω²h</text>
+          <text x="278" y="54" className="fill-red-600 text-[11px] font-bold"><SvgMathText>Φ_e^n = mω²h</SvgMathText></text>
           <line x1="240" y1="73" x2="240" y2="112" stroke="#065f46" strokeWidth="2.4" markerEnd="url(#th-arrow-em)" />
           <text x="248" y="106" className="fill-[#065f46] text-[11px] font-bold">mg</text>
-          <text x="120" y="28" textAnchor="end" className="fill-slate-700 text-[11px] font-bold">ω_e</text>
+          <text x="120" y="28" textAnchor="end" className="fill-slate-700 text-[11px] font-bold"><SvgMathText>ω_e</SvgMathText></text>
         </>
       );
 
@@ -356,15 +358,15 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
       return (
         <>
           <rect x="40" y="28" width="128" height="66" rx="10" fill="#ecfdf5" stroke="#065f46" strokeWidth="1.6" />
-          <text x="104" y="54" textAnchor="middle" className="fill-[#065f46] text-[12px] font-bold">Q = M·v_C</text>
-          <text x="104" y="76" textAnchor="middle" className="fill-slate-600 text-[10px]">ΔQ = ΣS_i^e</text>
+          <text x="104" y="54" textAnchor="middle" className="fill-[#065f46] text-[12px] font-bold"><SvgMathText>Q = M·v_C</SvgMathText></text>
+          <text x="104" y="76" textAnchor="middle" className="fill-slate-600 text-[10px]"><SvgMathText>ΔQ = ΣS_i^e</SvgMathText></text>
 
           <rect x="186" y="28" width="128" height="66" rx="10" fill="#eff6ff" stroke="#1d4ed8" strokeWidth="1.6" />
-          <text x="250" y="54" textAnchor="middle" className="fill-[#1d4ed8] text-[12px] font-bold">K_z = J_z·ω</text>
-          <text x="250" y="76" textAnchor="middle" className="fill-slate-600 text-[10px]">J_z·ε = ΣM_z^e</text>
+          <text x="250" y="54" textAnchor="middle" className="fill-[#1d4ed8] text-[12px] font-bold"><SvgMathText>K_z = J_z·ω</SvgMathText></text>
+          <text x="250" y="76" textAnchor="middle" className="fill-slate-600 text-[10px]"><SvgMathText>J_z·ε = ΣM_z^e</SvgMathText></text>
 
           <rect x="332" y="28" width="128" height="66" rx="10" fill="#fffbeb" stroke="#b45309" strokeWidth="1.6" />
-          <text x="396" y="54" textAnchor="middle" className="fill-amber-700 text-[12px] font-bold">M·a_C = ΣP^e</text>
+          <text x="396" y="54" textAnchor="middle" className="fill-amber-700 text-[12px] font-bold"><SvgMathText>M·a_C = ΣP^e</SvgMathText></text>
           <text x="396" y="76" textAnchor="middle" className="fill-slate-600 text-[10px]">центр масс</text>
         </>
       );
@@ -374,12 +376,12 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
         <>
           <circle cx="155" cy="64" r="32" fill="#fef3c7" stroke="#b45309" strokeWidth="2" />
           <line x1="155" y1="64" x2="215" y2="64" stroke="#1d4ed8" strokeWidth="2.4" markerEnd="url(#th-arrow-bl)" />
-          <text x="220" y="68" className="fill-[#1d4ed8] text-[11px] font-bold">v_C</text>
+          <text x="220" y="68" className="fill-[#1d4ed8] text-[11px] font-bold"><SvgMathText>v_C</SvgMathText></text>
           <path d="M 140 42 A 24 24 0 0 1 174 44" fill="none" stroke="#dc2626" strokeWidth="2" markerEnd="url(#th-arrow-rd)" />
           <text x="155" y="26" textAnchor="middle" className="fill-red-600 text-[11px] font-bold">ω</text>
           <g className="text-[11px] fill-slate-700">
-            <text x="275" y="48" className="font-bold fill-slate-900">T = ½mv_C² + ½J_Cω²</text>
-            <text x="275" y="72" className="fill-amber-800 font-semibold">T − T₀ = ΣA^e + ΣA^j</text>
+            <text x="275" y="48" className="font-bold fill-slate-900"><SvgMathText>T = ½mv_C² + ½J_Cω²</SvgMathText></text>
+            <text x="275" y="72" className="fill-amber-800 font-semibold"><SvgMathText>T − T₀ = ΣA^e + ΣA^j</SvgMathText></text>
           </g>
         </>
       );
@@ -390,31 +392,35 @@ function renderDiagram(kind: TheoryDiagramKind): React.ReactNode {
           <ellipse cx="165" cy="64" rx="70" ry="34" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
           <circle cx="165" cy="64" r="4" fill="#0f172a" />
           <line x1="165" y1="64" x2="232" y2="48" stroke="#1d4ed8" strokeWidth="2.4" markerEnd="url(#th-arrow-bl)" />
-          <text x="236" y="48" className="fill-[#1d4ed8] text-[11px] font-bold">a_C</text>
+          <text x="236" y="48" className="fill-[#1d4ed8] text-[11px] font-bold"><SvgMathText>a_C</SvgMathText></text>
           <line x1="165" y1="64" x2="96" y2="80" stroke="#dc2626" strokeWidth="2.6" markerEnd="url(#th-arrow-rd)" />
-          <text x="58" y="88" className="fill-red-600 text-[11px] font-bold">Φ = −ma_C</text>
-          <text x="290" y="54" className="fill-slate-900 text-[11px] font-bold">Σ(P^a + N + Φ) = 0</text>
-          <text x="290" y="74" className="fill-slate-700 text-[11px] font-semibold">Σ(δA^a + δA^Φ) = 0</text>
+          <text x="58" y="88" className="fill-red-600 text-[11px] font-bold"><SvgMathText>Φ = −ma_C</SvgMathText></text>
+          <text x="290" y="54" className="fill-slate-900 text-[11px] font-bold"><SvgMathText>Σ(P^a + N + Φ) = 0</SvgMathText></text>
+          <text x="290" y="74" className="fill-slate-700 text-[11px] font-semibold"><SvgMathText>Σ(δA^a + δA^Φ) = 0</SvgMathText></text>
         </>
       );
   }
 }
 
-export const TheorySvgDiagram: React.FC<TheorySvgDiagramProps> = ({ kind, caption }) => (
-  <figure className="overflow-hidden rounded-xl border border-slate-200 bg-white break-inside-avoid">
-    <svg
-      viewBox="0 0 500 128"
-      className="h-auto w-full bg-slate-50/40"
-      role="img"
-      aria-label={caption ?? 'Схема к главе теории'}
-    >
-      <Defs />
-      {renderDiagram(kind)}
-    </svg>
-    {caption && (
-      <figcaption className="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-[11px] text-slate-600">
-        {caption}
-      </figcaption>
-    )}
-  </figure>
-);
+export const TheorySvgDiagram: React.FC<TheorySvgDiagramProps> = ({ kind, caption }) => {
+  const figureRef = useTidyLabels<HTMLElement>();
+
+  return (
+    <figure ref={figureRef} className="overflow-hidden rounded-xl border border-slate-200 bg-white break-inside-avoid">
+      <svg
+        viewBox="0 0 500 128"
+        className="h-auto w-full bg-slate-50/40"
+        role="img"
+        aria-label={caption ?? 'Схема к главе теории'}
+      >
+        <Defs />
+        {renderDiagram(kind)}
+      </svg>
+      {caption && (
+        <figcaption className="border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-[11px] text-slate-600">
+          <MathText>{caption}</MathText>
+        </figcaption>
+      )}
+    </figure>
+  );
+};

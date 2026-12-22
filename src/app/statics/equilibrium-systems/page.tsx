@@ -28,6 +28,8 @@ import {
   solveLever,
 } from '@/core/statics/equilibriumSystems';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'equilibrium-systems')!;
 const sectionMeta = getSectionMeta('statics');
@@ -91,9 +93,9 @@ export default function EquilibriumSystemsPage() {
                   ? 'border-[#065F46] bg-[#065F46] text-white'
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
               }`}
-            >
+            ><MathText>
               {t.label}
-            </button>
+            </MathText></button>
           ))}
         </div>
 
@@ -208,7 +210,7 @@ export default function EquilibriumSystemsPage() {
             </label>
             <label>
               <span className="text-slate-500">Длина L (м)</span>
-              <input
+              <NumberInput
                 type="number"
                 step="0.5"
                 value={state.beam.L}
@@ -223,7 +225,7 @@ export default function EquilibriumSystemsPage() {
             </label>
             <label>
               <span className="text-slate-500">Координата A (м)</span>
-              <input
+              <NumberInput
                 type="number"
                 step="0.5"
                 value={state.beam.xA}
@@ -238,7 +240,7 @@ export default function EquilibriumSystemsPage() {
             </label>
             <label>
               <span className="text-slate-500">Координата B (м)</span>
-              <input
+              <NumberInput
                 type="number"
                 step="0.5"
                 value={state.beam.xB}
@@ -307,8 +309,8 @@ export default function EquilibriumSystemsPage() {
                   ] as const
                 ).map((f) => (
                   <label key={f.k}>
-                    <span className="text-slate-500">{f.label}</span>
-                    <input
+                    <span className="text-slate-500"><MathText>{f.label}</MathText></span>
+                    <NumberInput
                       type="number"
                       step="0.5"
                       value={state.compound[f.k]}
@@ -424,8 +426,8 @@ export default function EquilibriumSystemsPage() {
                   ] as const
                 ).map((f) => (
                   <label key={f.k}>
-                    <span className="text-slate-500">{f.l}</span>
-                    <input
+                    <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                    <NumberInput
                       type="number"
                       step="0.5"
                       value={state.crane[f.k]}
@@ -452,7 +454,7 @@ export default function EquilibriumSystemsPage() {
               <div className="grid grid-cols-3 gap-3 rounded-xl border border-slate-200 bg-white p-4 text-xs print:hidden">
                 <label>
                   <span className="text-slate-500">Плечо a (м)</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="0.1"
                     value={state.lever.armA}
@@ -464,7 +466,7 @@ export default function EquilibriumSystemsPage() {
                 </label>
                 <label>
                   <span className="text-slate-500">Плечо b (м)</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="0.1"
                     value={state.lever.armB}
@@ -476,7 +478,7 @@ export default function EquilibriumSystemsPage() {
                 </label>
                 <label>
                   <span className="text-slate-500">Сила F₁ (кН)</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="1"
                     value={state.lever.forceF1}

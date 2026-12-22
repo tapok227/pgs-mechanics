@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { getTheoryForSolverNumber, SectionMeta, SolverMeta } from '@/data/catalog';
 import { KatexFormula } from './KatexFormula';
+import { MathText, plainMath } from '@/components/ui/MathText';
+import { useTidyLabels } from '@/components/ui/useTidyLabels';
 
 interface SolverShellProps {
   section: SectionMeta;
@@ -47,11 +49,11 @@ export const SolverShell: React.FC<SolverShellProps> = ({
           Главная
         </Link>
         <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-        <Link href={section.href} className="hover:text-slate-900">
+        <Link href={section.href} className="hover:text-slate-900"><MathText>
           {section.code}: {section.title}
-        </Link>
+        </MathText></Link>
         <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-        <span className="font-semibold text-slate-800">{title}</span>
+        <span className="font-semibold text-slate-800"><MathText>{title}</MathText></span>
       </nav>
 
       {/* Заголовок модуля */}
@@ -72,11 +74,11 @@ export const SolverShell: React.FC<SolverShellProps> = ({
               )}
             </div>
             <h1 className="text-xl font-extrabold tracking-tight text-slate-900 md:text-2xl">
-              {title}
+              <MathText>{title}</MathText>
             </h1>
             {description && (
               <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
-                {description}
+                <MathText>{description}</MathText>
               </p>
             )}
           </div>
@@ -117,9 +119,9 @@ export const SolverShell: React.FC<SolverShellProps> = ({
                     className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50/70 px-2 py-0.5 text-[11px] font-bold text-[#4338CA] transition hover:bg-indigo-100"
                   >
                     <BookOpen className="h-3 w-3" />
-                    <span>
+                    <span><MathText>
                       {ch.number} {ch.title}
-                    </span>
+                    </MathText></span>
                   </Link>
                 ))
               ) : (
@@ -175,7 +177,7 @@ export function PresetBar<T>({
     <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xs md:flex-row md:flex-wrap md:items-center md:justify-between md:px-4 print:hidden">
       <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
         <Sparkles className="h-3.5 w-3.5" />
-        {title}
+        <MathText>{title}</MathText>
       </span>
       <div className="scrollbar-none -mx-3 flex gap-2 overflow-x-auto whitespace-nowrap px-3 pb-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:whitespace-normal">
         {presets.map((preset) => {
@@ -185,24 +187,24 @@ export function PresetBar<T>({
               key={preset.id}
               type="button"
               onClick={() => onSelect(preset)}
-              title={preset.description}
+              title={preset.description && plainMath(preset.description)}
               className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                 isActive
                   ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
                   : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400 hover:bg-slate-100'
               }`}
-            >
+            ><MathText>
               {preset.badge && (
                 <span
                   className={`mr-1.5 rounded px-1 py-0.5 text-[10px] font-bold ${
                     isActive ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-600'
                   }`}
                 >
-                  {preset.badge}
+                  <MathText>{preset.badge}</MathText>
                 </span>
               )}
               {preset.label}
-            </button>
+            </MathText></button>
           );
         })}
       </div>
@@ -222,18 +224,22 @@ export const SvgDiagramFrame: React.FC<SvgDiagramFrameProps> = ({
   subtitle,
   legend,
   children,
-}) => (
-  <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs break-inside-avoid">
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
-      <div>
-        <h3 className="text-sm font-bold text-slate-800">{title}</h3>
-        {subtitle && <p className="text-[11px] text-slate-500">{subtitle}</p>}
+}) => {
+  const diagramRef = useTidyLabels();
+
+  return (
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs break-inside-avoid">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
+        <div>
+          <h3 className="text-sm font-bold text-slate-800"><MathText>{title}</MathText></h3>
+          {subtitle && <p className="text-[11px] text-slate-500"><MathText>{subtitle}</MathText></p>}
+        </div>
+        {legend && <div className="flex flex-wrap items-center gap-3 text-[11px]">{legend}</div>}
       </div>
-      {legend && <div className="flex flex-wrap items-center gap-3 text-[11px]">{legend}</div>}
-    </div>
-    <div className="p-3 md:p-4">{children}</div>
-  </section>
-);
+      <div ref={diagramRef} className="p-1.5 md:p-4">{children}</div>
+    </section>
+  );
+};
 
 interface AcademicStepCardProps {
   step: number;
@@ -263,7 +269,7 @@ export const AcademicStepCard: React.FC<AcademicStepCardProps> = ({
       </div>
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-sm font-bold text-slate-900">{title}</h4>
+          <h4 className="text-sm font-bold text-slate-900"><MathText>{title}</MathText></h4>
           {status === 'verified' && (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
               <CheckCircle2 className="h-3 w-3" />
@@ -272,7 +278,7 @@ export const AcademicStepCard: React.FC<AcademicStepCardProps> = ({
           )}
         </div>
         {explanation && (
-          <p className="text-xs leading-relaxed text-slate-600">{explanation}</p>
+          <p className="text-xs leading-relaxed text-slate-600"><MathText>{explanation}</MathText></p>
         )}
         {formula && (
           <div className="rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2">
@@ -289,7 +295,7 @@ export const AcademicStepCard: React.FC<AcademicStepCardProps> = ({
         {children}
         {result && (
           <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-900">
-            {result}
+            <MathText>{result}</MathText>
           </div>
         )}
       </div>
@@ -322,16 +328,16 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   accent = 'slate',
 }) => (
   <div className={`rounded-xl border p-3.5 shadow-xs ${ACCENT_MAP[accent]}`}>
-    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-      {label}
+    <div className="text-[11px] font-semibold text-slate-500">
+      <MathText>{label}</MathText>
     </div>
     <div className="mt-1 flex items-baseline gap-1.5">
       <span className="font-mono text-lg font-extrabold tracking-tight md:text-xl">
-        {value}
+        <MathText>{value}</MathText>
       </span>
-      {unit && <span className="text-xs font-semibold text-slate-500">{unit}</span>}
+      {unit && <span className="text-xs font-semibold text-slate-500"><MathText>{unit}</MathText></span>}
     </div>
-    {hint && <div className="mt-1 text-[11px] text-slate-500">{hint}</div>}
+    {hint && <div className="mt-1 text-[11px] text-slate-500"><MathText>{hint}</MathText></div>}
   </div>
 );
 
@@ -388,7 +394,7 @@ export const PlannedSolverNotice: React.FC<PlannedSolverNoticeProps> = ({
           className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Назад к разделу «{section.title}»</span>
+          <span><MathText>Назад к разделу «{section.title}»</MathText></span>
         </Link>
         <Link
           href="/sopromat"

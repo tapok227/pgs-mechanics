@@ -1,4 +1,4 @@
-import { degToRad, fmtNum, roundClean, solveLinearSystem } from '@/core/math';
+import { degToRad, fmtNum, roundClean, solveLinearSystem, texText } from '@/core/math';
 
 export type EquilibriumMode = 'beam' | 'compound' | 'stability';
 export type BeamSupportKind = 'simple' | 'cantilever';
@@ -416,7 +416,7 @@ export function solveBeamEquilibrium(b: SimpleBeamState): BeamResult {
       title: 'Проверка по 3 формам уравнений равновесия (§6)',
       explanation: 'Подставляем найденные реакции во все три эквивалентные формы уравнений статики. Точка C(L/2; 2 м) не лежит на оси балки.',
       formulas: checks.map(
-        (c) => `\\text{${c.form}}: \\; (${fmtNum(c.eq1, 4)};\\; ${fmtNum(c.eq2, 4)};\\; ${fmtNum(c.eq3, 4)}) \\approx 0`
+        (c) => `${texText(c.form)}: \\quad (${fmtNum(c.eq1, 4)};\\; ${fmtNum(c.eq2, 4)};\\; ${fmtNum(c.eq3, 4)}) \\approx 0`
       ),
       result: checks.every((c) => c.ok)
         ? 'Все 3 формы уравнений равновесия выполнены с высокой точностью!'

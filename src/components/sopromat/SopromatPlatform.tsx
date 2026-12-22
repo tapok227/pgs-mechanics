@@ -45,6 +45,8 @@ import {
   Sliders,
   GitBranch,
 } from 'lucide-react';
+import { MathText } from '@/components/ui/MathText';
+import { useTidyLabels } from '@/components/ui/useTidyLabels';
 
 type ExtendedModuleType = ProblemType | 'frame';
 
@@ -112,6 +114,9 @@ export const SopromatPlatform: React.FC = () => {
   const shaftOutput = useMemo(() => solveTorsionShaft(shaftInput), [shaftInput]);
   const sectionOutput = useMemo(() => solveCompositeSection(sectionParts), [sectionParts]);
 
+  // общий порядок в подписях всех схем платформы
+  const diagramsRef = useTidyLabels();
+
   const rodSteps = useMemo(
     () => generateSteppedRodAcademicSteps(rodInput, rodOutput),
     [rodInput, rodOutput]
@@ -122,7 +127,7 @@ export const SopromatPlatform: React.FC = () => {
   );
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div ref={diagramsRef} className="space-y-4 md:space-y-6">
       {/* Панель переключения 5 модулей Сопромата и Строймеха */}
       <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs md:p-4 print:hidden">
         <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
@@ -156,7 +161,7 @@ export const SopromatPlatform: React.FC = () => {
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
-                  <span>{tab.label}</span>
+                  <span><MathText>{tab.label}</MathText></span>
                 </button>
               );
             })}
@@ -178,9 +183,9 @@ export const SopromatPlatform: React.FC = () => {
                   onClick={() => setBeamInput(preset.data)}
                   className="shrink-0 rounded border border-gray-300 bg-[#F8F9FA] px-3 py-2 text-xs font-semibold text-[#1F2937] transition hover:border-[#065F46] hover:bg-[#065F46]/5 active:bg-[#065F46]/10 md:py-1.5"
                   title={preset.sourceNote}
-                >
+                ><MathText>
                   {preset.title}
-                </button>
+                </MathText></button>
               ))}
             </div>
           </div>
@@ -227,11 +232,11 @@ export const SopromatPlatform: React.FC = () => {
               {rodSteps.map((s, idx) => (
                 <div key={idx} className="rounded border border-gray-200 bg-[#F8F9FA] p-3.5">
                   {s.label && (
-                    <div className="mb-1 text-sm font-semibold text-gray-800">{s.label}</div>
+                    <div className="mb-1 text-sm font-semibold text-gray-800"><MathText>{s.label}</MathText></div>
                   )}
                   <KatexBlock math={s.katex} />
                   {s.note && (
-                    <div className="mt-2 text-xs font-bold text-[#065F46]">{s.note}</div>
+                    <div className="mt-2 text-xs font-bold text-[#065F46]"><MathText>{s.note}</MathText></div>
                   )}
                 </div>
               ))}
@@ -248,7 +253,7 @@ export const SopromatPlatform: React.FC = () => {
           <div className="space-y-3">
             {shaftSteps.map((s, idx) => (
               <div key={idx} className="rounded border border-gray-200 bg-[#F8F9FA] p-3">
-                {s.label && <div className="text-sm font-semibold">{s.label}</div>}
+                {s.label && <div className="text-sm font-semibold"><MathText>{s.label}</MathText></div>}
                 <KatexBlock math={s.katex} />
               </div>
             ))}

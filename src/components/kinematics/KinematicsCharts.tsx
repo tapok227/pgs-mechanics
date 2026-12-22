@@ -3,6 +3,8 @@
 import React from 'react';
 import { fmtNum } from '@/core/math';
 import { SVG_COLORS, SvgColorKey } from '@/components/statics/SvgHelpers';
+import { SvgMathText } from '@/components/ui/MathText';
+import { useTidyLabels } from '@/components/ui/useTidyLabels';
 
 export interface PlotPoint {
   t: number;
@@ -33,6 +35,7 @@ export const SvgTimePlot: React.FC<SvgTimePlotProps> = ({
   currentY,
   markers = [],
 }) => {
+  const plotRef = useTidyLabels();
   const width = 560;
   const height = 190;
   const padL = 54;
@@ -89,111 +92,113 @@ export const SvgTimePlot: React.FC<SvgTimePlotProps> = ({
   const badgeOnLeft = curX > width - 140;
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full rounded-lg border border-slate-100 bg-slate-50/70">
-      {/* Сетка по Y */}
-      {yTicks.map((yt, i) => (
-        <g key={i}>
-          <line x1={padL} y1={toY(yt)} x2={width - padR} y2={toY(yt)} stroke="#E2E8F0" strokeWidth="1" />
-          <text
-            x={padL - 8}
-            y={toY(yt)}
-            fontSize="10"
-            fill="#64748B"
-            textAnchor="end"
-            dominantBaseline="central"
-            className="font-mono"
-          >
-            {fmtNum(yt, 2)}
-          </text>
-        </g>
-      ))}
-
-      {/* Сетка по t */}
-      {tTicks.map((tt, i) => (
-        <g key={i}>
-          <line x1={toX(tt)} y1={padT} x2={toX(tt)} y2={height - padB} stroke="#E2E8F0" strokeWidth="1" />
-          <text
-            x={toX(tt)}
-            y={height - padB + 14}
-            fontSize="10"
-            fill="#64748B"
-            textAnchor="middle"
-            className="font-mono"
-          >
-            {fmtNum(tt, 2)}
-          </text>
-        </g>
-      ))}
-
-      {/* Ось нуля y = 0 */}
-      {zeroYVisible && (
-        <line x1={padL} y1={zeroY} x2={width - padR} y2={zeroY} stroke="#94A3B8" strokeWidth="1.4" />
-      )}
-
-      {/* Рамка области графика */}
-      <rect x={padL} y={padT} width={plotW} height={plotH} fill="none" stroke="#CBD5E1" strokeWidth="1" />
-
-      {/* Кривая */}
-      {paths.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke={color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
-      ))}
-
-      {/* Маркеры особых точек (например ω = 0) */}
-      {markers
-        .filter((m) => Number.isFinite(m.t) && m.t >= tMin && m.t <= tMax)
-        .map((m, idx) => {
-          const mx = toX(m.t);
-          const my = zeroYVisible ? zeroY : height - padB;
-          return (
-            <g key={idx}>
-              <line x1={mx} y1={padT} x2={mx} y2={height - padB} stroke="#F59E0B" strokeWidth="1" strokeDasharray="3 3" />
-              <circle cx={mx} cy={my} r="4" fill="#F59E0B" stroke="#FFFFFF" strokeWidth="1.5" />
-              <text x={mx} y={padT - 6} fontSize="9.5" fontWeight="700" fill="#B45309" textAnchor="middle">
-                {m.label}
-              </text>
-            </g>
-          );
-        })}
-
-      {/* Текущий момент t */}
-      <line x1={curX} y1={padT} x2={curX} y2={height - padB} stroke="#0F172A" strokeWidth="1.2" strokeDasharray="4 3" />
-      {Number.isFinite(currentY) && (
-        <>
-          <circle cx={curX} cy={curY} r="4.8" fill={color} stroke="#FFFFFF" strokeWidth="2" />
-          <g transform={`translate(${badgeOnLeft ? curX - 8 : curX + 8}, ${Math.max(padT + 14, Math.min(height - padB - 14, curY))})`}>
-            <rect
-              x={badgeOnLeft ? -102 : 0}
-              y={-11}
-              width="102"
-              height="22"
-              rx="5"
-              fill="#0F172A"
-              opacity={0.9}
-            />
+    <div ref={plotRef}>
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full rounded-lg border border-slate-100 bg-slate-50/70">
+        {/* Сетка по Y */}
+        {yTicks.map((yt, i) => (
+          <g key={i}>
+            <line x1={padL} y1={toY(yt)} x2={width - padR} y2={toY(yt)} stroke="#E2E8F0" strokeWidth="1" />
             <text
-              x={badgeOnLeft ? -51 : 51}
-              y={0}
+              x={padL - 8}
+              y={toY(yt)}
               fontSize="10"
-              fontWeight="700"
-              fill="#FFFFFF"
-              textAnchor="middle"
+              fill="#64748B"
+              textAnchor="end"
               dominantBaseline="central"
               className="font-mono"
             >
-              {fmtNum(currentY, 2)} {unit}
+              {fmtNum(yt, 2)}
             </text>
           </g>
-        </>
-      )}
+        ))}
 
-      {/* Заголовки осей */}
-      <text x={padL} y={14} fontSize="11.5" fontWeight="700" fill="#1E293B">
-        {title} ({unit})
-      </text>
-      <text x={width - padR} y={height - 4} fontSize="10" fontWeight="600" fill="#475569" textAnchor="end">
-        t (с)
-      </text>
-    </svg>
+        {/* Сетка по t */}
+        {tTicks.map((tt, i) => (
+          <g key={i}>
+            <line x1={toX(tt)} y1={padT} x2={toX(tt)} y2={height - padB} stroke="#E2E8F0" strokeWidth="1" />
+            <text
+              x={toX(tt)}
+              y={height - padB + 14}
+              fontSize="10"
+              fill="#64748B"
+              textAnchor="middle"
+              className="font-mono"
+            >
+              {fmtNum(tt, 2)}
+            </text>
+          </g>
+        ))}
+
+        {/* Ось нуля y = 0 */}
+        {zeroYVisible && (
+          <line x1={padL} y1={zeroY} x2={width - padR} y2={zeroY} stroke="#94A3B8" strokeWidth="1.4" />
+        )}
+
+        {/* Рамка области графика */}
+        <rect x={padL} y={padT} width={plotW} height={plotH} fill="none" stroke="#CBD5E1" strokeWidth="1" />
+
+        {/* Кривая */}
+        {paths.map((d, i) => (
+          <path key={i} d={d} fill="none" stroke={color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+        ))}
+
+        {/* Маркеры особых точек (например ω = 0) */}
+        {markers
+          .filter((m) => Number.isFinite(m.t) && m.t >= tMin && m.t <= tMax)
+          .map((m, idx) => {
+            const mx = toX(m.t);
+            const my = zeroYVisible ? zeroY : height - padB;
+            return (
+              <g key={idx}>
+                <line x1={mx} y1={padT} x2={mx} y2={height - padB} stroke="#F59E0B" strokeWidth="1" strokeDasharray="3 3" />
+                <circle cx={mx} cy={my} r="4" fill="#F59E0B" stroke="#FFFFFF" strokeWidth="1.5" />
+                <text x={mx} y={padT - 6} fontSize="9.5" fontWeight="700" fill="#B45309" textAnchor="middle"><SvgMathText>
+                  {m.label}
+                </SvgMathText></text>
+              </g>
+            );
+          })}
+
+        {/* Текущий момент t */}
+        <line x1={curX} y1={padT} x2={curX} y2={height - padB} stroke="#0F172A" strokeWidth="1.2" strokeDasharray="4 3" />
+        {Number.isFinite(currentY) && (
+          <>
+            <circle cx={curX} cy={curY} r="4.8" fill={color} stroke="#FFFFFF" strokeWidth="2" />
+            <g transform={`translate(${badgeOnLeft ? curX - 8 : curX + 8}, ${Math.max(padT + 14, Math.min(height - padB - 14, curY))})`}>
+              <rect
+                x={badgeOnLeft ? -102 : 0}
+                y={-11}
+                width="102"
+                height="22"
+                rx="5"
+                fill="#0F172A"
+                opacity={0.9}
+              />
+              <text
+                x={badgeOnLeft ? -51 : 51}
+                y={0}
+                fontSize="10"
+                fontWeight="700"
+                fill="#FFFFFF"
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-mono"
+              >
+                {fmtNum(currentY, 2)} {unit}
+              </text>
+            </g>
+          </>
+        )}
+
+        {/* Заголовки осей */}
+        <text x={padL} y={14} fontSize="11.5" fontWeight="700" fill="#1E293B">
+          <SvgMathText>{title} ({unit})</SvgMathText>
+        </text>
+        <text x={width - padR} y={height - 4} fontSize="10" fontWeight="600" fill="#475569" textAnchor="end">
+          t (с)
+        </text>
+      </svg>
+    </div>
   );
 };
 
@@ -262,7 +267,7 @@ export const SvgRotationArc: React.FC<SvgRotationArcProps> = ({
           dominantBaseline="central"
           className="select-none"
         >
-          {label}
+          <SvgMathText>{label}</SvgMathText>
         </text>
       )}
     </g>

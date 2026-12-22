@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { SvgMathText } from '@/components/ui/MathText';
 
 export type SvgColorKey = 'emerald' | 'blue' | 'rose' | 'amber' | 'slate' | 'indigo';
 
@@ -162,7 +163,7 @@ export const SvgVector: React.FC<SvgVectorProps> = ({
           dominantBaseline="central"
           className="select-none"
         >
-          {label}
+          <SvgMathText>{label}</SvgMathText>
         </text>
       )}
     </g>
@@ -225,7 +226,7 @@ export const SvgPinSupport: React.FC<SupportProps> = ({
           textAnchor="middle"
           dominantBaseline="central"
         >
-          {label}
+          <SvgMathText>{label}</SvgMathText>
         </text>
       )}
     </g>
@@ -292,7 +293,7 @@ export const SvgRollerSupport: React.FC<RollerSupportProps> = ({
           textAnchor="middle"
           dominantBaseline="central"
         >
-          {label}
+          <SvgMathText>{label}</SvgMathText>
         </text>
       )}
     </g>
@@ -335,7 +336,7 @@ export const SvgFixedSupport: React.FC<{
           fill="#0F172A"
           textAnchor="middle"
         >
-          {label}
+          <SvgMathText>{label}</SvgMathText>
         </text>
       )}
     </g>
@@ -379,7 +380,7 @@ export const SvgMomentArc: React.FC<{
           fill={SVG_COLORS[color]}
           textAnchor="middle"
         >
-          {label}
+          <SvgMathText>{label}</SvgMathText>
         </text>
       )}
     </g>

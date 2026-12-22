@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# textbook notes: local only, not for the repository
+/docs/theory-base/

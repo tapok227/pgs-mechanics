@@ -1,4 +1,4 @@
-import { degToRad, fmtNum, roundClean } from '@/core/math';
+import { degToRad, fmtNum, roundClean, texText } from '@/core/math';
 import { DynamicsStep } from './dynamicsMainTasks';
 
 export type WorkEnergyMode = 'work_power' | 'kinetic_energy' | 'theorem';
@@ -502,12 +502,12 @@ export function solveWorkEnergy(state: WorkEnergyState): WorkEnergyResult {
           'Кинетическая энергия механической системы равна сумме кинетических энергий всех её тел (теорема Кёнига для плоского движения).',
         formulas: rows.map((r) => {
           if (r.item.motion === 'transl') {
-            return `T_{\\text{${r.item.name}}} = \\frac{mv^2}{2} = \\frac{${fmtNum(r.item.m, 2)}\\cdot ${fmtNum(r.effV, 2)}^2}{2} = ${fmtNum(r.tTotal, 3)}\\text{ Дж}`;
+            return `T_{${texText(r.item.name)}} = \\frac{mv^2}{2} = \\frac{${fmtNum(r.item.m, 2)}\\cdot ${fmtNum(r.effV, 2)}^2}{2} = ${fmtNum(r.tTotal, 3)}\\text{ Дж}`;
           }
           if (r.item.motion === 'rot') {
-            return `T_{\\text{${r.item.name}}} = \\frac{J_z\\omega^2}{2} = \\frac{${fmtNum(r.item.jc, 3)}\\cdot ${fmtNum(r.effOmega, 2)}^2}{2} = ${fmtNum(r.tTotal, 3)}\\text{ Дж}`;
+            return `T_{${texText(r.item.name)}} = \\frac{J_z\\omega^2}{2} = \\frac{${fmtNum(r.item.jc, 3)}\\cdot ${fmtNum(r.effOmega, 2)}^2}{2} = ${fmtNum(r.tTotal, 3)}\\text{ Дж}`;
           }
-          return `T_{\\text{${r.item.name}}} = \\frac{mv_C^2}{2} + \\frac{J_C\\omega^2}{2} = ${fmtNum(r.tTransl, 3)} + ${fmtNum(r.tRot, 3)} = ${fmtNum(r.tTotal, 3)}\\text{ Дж}`;
+          return `T_{${texText(r.item.name)}} = \\frac{mv_C^2}{2} + \\frac{J_C\\omega^2}{2} = ${fmtNum(r.tTransl, 3)} + ${fmtNum(r.tRot, 3)} = ${fmtNum(r.tTotal, 3)}\\text{ Дж}`;
         }),
         result: `Суммарная кинетическая энергия системы T = ${fmtNum(totalEnergy, 3)} Дж`,
         status: 'verified',

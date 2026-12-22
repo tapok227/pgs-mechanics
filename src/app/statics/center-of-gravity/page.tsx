@@ -22,6 +22,8 @@ import {
   solveWeighingCog,
 } from '@/core/statics/centerOfGravity';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'center-of-gravity')!;
 const sectionMeta = getSectionMeta('statics');
@@ -126,9 +128,9 @@ export default function CenterOfGravityPage() {
                 ? 'border-[#065F46] bg-[#065F46] text-white'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
-          >
+          ><MathText>
             {tab.label}
-          </button>
+          </MathText></button>
         ))}
       </div>
 
@@ -186,7 +188,7 @@ export default function CenterOfGravityPage() {
                     <div className="grid grid-cols-4 gap-1.5">
                       <label>
                         <span className="text-slate-500">x</span>
-                        <input
+                        <NumberInput
                           type="number"
                           step="0.5"
                           value={s.x}
@@ -196,7 +198,7 @@ export default function CenterOfGravityPage() {
                       </label>
                       <label>
                         <span className="text-slate-500">y</span>
-                        <input
+                        <NumberInput
                           type="number"
                           step="0.5"
                           value={s.y}
@@ -208,7 +210,7 @@ export default function CenterOfGravityPage() {
                         <span className="text-slate-500">
                           {s.kind === 'rect' || s.kind === 'triangle' ? 'b' : 'r'}
                         </span>
-                        <input
+                        <NumberInput
                           type="number"
                           step="0.5"
                           value={s.w}
@@ -219,7 +221,7 @@ export default function CenterOfGravityPage() {
                       {(s.kind === 'rect' || s.kind === 'triangle') && (
                         <label>
                           <span className="text-slate-500">h</span>
-                          <input
+                          <NumberInput
                             type="number"
                             step="0.5"
                             value={s.h}
@@ -349,19 +351,19 @@ export default function CenterOfGravityPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                  <tr className="border-b border-slate-200 text-[11px] text-slate-500">
                     <th className="px-4 py-2">Фигура</th>
-                    <th className="px-4 py-2">F_i, м²</th>
-                    <th className="px-4 py-2">x_i, м</th>
-                    <th className="px-4 py-2">y_i, м</th>
-                    <th className="px-4 py-2">x_i·F_i, м³</th>
-                    <th className="px-4 py-2">y_i·F_i, м³</th>
+                    <th className="px-4 py-2"><MathText>F_i, м²</MathText></th>
+                    <th className="px-4 py-2"><MathText>x_i, м</MathText></th>
+                    <th className="px-4 py-2"><MathText>y_i, м</MathText></th>
+                    <th className="px-4 py-2"><MathText>x_i·F_i, м³</MathText></th>
+                    <th className="px-4 py-2"><MathText>y_i·F_i, м³</MathText></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono">
                   {compRes.rows.map((r) => (
                     <tr key={r.shape.id}>
-                      <td className="px-4 py-2 font-sans font-semibold text-slate-800">{r.shape.label}</td>
+                      <td className="px-4 py-2 font-sans font-semibold text-slate-800"><MathText>{r.shape.label}</MathText></td>
                       <td className={`px-4 py-2 ${r.areaSigned < 0 ? 'text-rose-700' : ''}`}>{fmtNum(r.areaSigned, 3)}</td>
                       <td className="px-4 py-2">{fmtNum(r.cx, 3)}</td>
                       <td className="px-4 py-2">{fmtNum(r.cy, 3)}</td>
@@ -437,8 +439,8 @@ export default function CenterOfGravityPage() {
               ] as const
             ).map((f) => (
               <label key={f.k}>
-                <span className="text-slate-500">{f.l}</span>
-                <input
+                <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                <NumberInput
                   type="number"
                   step={f.step}
                   value={state.weighing[f.k]}

@@ -25,6 +25,8 @@ import {
   solvePointKinematics,
 } from '@/core/kinematics/pointKinematics';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText, SvgMathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'point-kinematics')!;
 const sectionMeta = getSectionMeta('kinematics');
@@ -138,9 +140,9 @@ export default function PointKinematicsPage() {
                 ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
-          >
+          ><MathText>
             {tab.label}
-          </button>
+          </MathText></button>
         ))}
       </div>
 
@@ -183,7 +185,7 @@ export default function PointKinematicsPage() {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <div>
             <div className="font-bold">Проверьте формулу</div>
-            <div className="mt-0.5">{result.error}</div>
+            <div className="mt-0.5"><MathText>{result.error}</MathText></div>
           </div>
         </div>
       )}
@@ -270,8 +272,8 @@ export default function PointKinematicsPage() {
             />
             <div className="grid grid-cols-3 gap-2">
               <label>
-                <span className="text-slate-500">t_min</span>
-                <input
+                <span className="text-slate-500"><MathText>t_min</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.tMin}
@@ -281,7 +283,7 @@ export default function PointKinematicsPage() {
               </label>
               <label>
                 <span className="text-slate-500">t (с)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="0.1"
                   value={state.t}
@@ -290,8 +292,8 @@ export default function PointKinematicsPage() {
                 />
               </label>
               <label>
-                <span className="text-slate-500">t_max</span>
-                <input
+                <span className="text-slate-500"><MathText>t_max</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.tMax}
@@ -313,8 +315,8 @@ export default function PointKinematicsPage() {
                 legend={
                   <>
                     <span className="font-semibold text-[#1D4ED8]">● v</span>
-                    <span className="font-semibold text-[#B45309]">● a_τ</span>
-                    <span className="font-semibold text-[#065F46]">● a_n</span>
+                    <span className="font-semibold text-[#B45309]"><MathText>● a_τ</MathText></span>
+                    <span className="font-semibold text-[#065F46]"><MathText>● a_n</MathText></span>
                     <span className="font-semibold text-[#BE123C]">● a</span>
                   </>
                 }
@@ -396,8 +398,8 @@ export default function PointKinematicsPage() {
                   <SvgArrowDefs prefix="pk-hd" />
                   <line x1={20} y1={hodoVp.toSvgY(0)} x2={540} y2={hodoVp.toSvgY(0)} stroke="#CBD5E1" strokeWidth="1.2" />
                   <line x1={hodoVp.toSvgX(0)} y1={300} x2={hodoVp.toSvgX(0)} y2={20} stroke="#CBD5E1" strokeWidth="1.2" />
-                  <text x={534} y={hodoVp.toSvgY(0) - 6} fontSize="10" fontWeight="700" fill="#64748B" textAnchor="end">v_x</text>
-                  <text x={hodoVp.toSvgX(0) + 6} y={26} fontSize="10" fontWeight="700" fill="#64748B">v_y</text>
+                  <text x={534} y={hodoVp.toSvgY(0) - 6} fontSize="10" fontWeight="700" fill="#64748B" textAnchor="end"><SvgMathText>v_x</SvgMathText></text>
+                  <text x={hodoVp.toSvgX(0) + 6} y={26} fontSize="10" fontWeight="700" fill="#64748B"><SvgMathText>v_y</SvgMathText></text>
 
                   {result.hodograph.length > 1 && (
                     <path
@@ -524,8 +526,8 @@ export default function PointKinematicsPage() {
                 legend={
                   <>
                     <span className="font-semibold text-[#1D4ED8]">● v</span>
-                    <span className="font-semibold text-[#B45309]">● a_τ</span>
-                    <span className="font-semibold text-[#065F46]">● a_n</span>
+                    <span className="font-semibold text-[#B45309]"><MathText>● a_τ</MathText></span>
+                    <span className="font-semibold text-[#065F46]"><MathText>● a_n</MathText></span>
                     <span className="font-semibold text-[#BE123C]">● a</span>
                   </>
                 }

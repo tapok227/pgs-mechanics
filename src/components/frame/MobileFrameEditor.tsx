@@ -24,6 +24,7 @@ import {
   formatNumber,
   prettyLabel,
 } from '@/components/mobile/MobileUi';
+import { MathText } from '@/components/ui/MathText';
 
 export interface MobileFrameEditorProps {
   input: FrameProblemInput;
@@ -309,7 +310,7 @@ export const MobileFrameEditor: React.FC<MobileFrameEditorProps> = ({
               accentClass={n.isHinge ? 'border-l-[#065F46]' : 'border-l-[#1F2937]'}
               title={
                 <span className="flex flex-wrap items-center gap-1.5">
-                  <span>Узел {n.label}</span>
+                  <span><MathText>Узел {n.label}</MathText></span>
                   <span className="text-gray-400">•</span>
                   <span className="font-mono text-sm">
                     ({formatMeters(n.x)}; {formatMeters(n.y)}) м
@@ -402,7 +403,7 @@ export const MobileFrameEditor: React.FC<MobileFrameEditorProps> = ({
               onDelete={() => removeElement(el.id)}
               deleteLabel={`Удалить стержень ${el.label}`}
               accentClass="border-l-[#1E3A8A]"
-              title={<span className="text-[#1E3A8A]">{el.label}</span>}
+              title={<span className="text-[#1E3A8A]"><MathText>{el.label}</MathText></span>}
               subtitle={
                 <>
                   Узлы:{' '}
@@ -622,9 +623,9 @@ export const MobileFrameEditor: React.FC<MobileFrameEditorProps> = ({
                   label="Положение t (0..1)"
                   value={mf.tPosition}
                   step={0.05}
-                  min={0.05}
-                  max={0.95}
-                  onChange={(v) => updateLoad(mf.id, { tPosition: v })}
+                  min={0}
+                  max={1}
+                  onChange={(v) => updateLoad(mf.id, { tPosition: Math.max(0, Math.min(1, v)) })}
                 />
               </div>
               <MobileNumberField
@@ -812,9 +813,9 @@ export const MobileFrameEditor: React.FC<MobileFrameEditorProps> = ({
                   label="Положение t (0..1)"
                   value={mm.tPosition}
                   step={0.05}
-                  min={0.05}
-                  max={0.95}
-                  onChange={(v) => updateLoad(mm.id, { tPosition: v })}
+                  min={0}
+                  max={1}
+                  onChange={(v) => updateLoad(mm.id, { tPosition: Math.max(0, Math.min(1, v)) })}
                 />
               </div>
               <MobileNumberField

@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { BeamProblemInput } from '@/types/mechanics';
+import { SvgMathText } from '@/components/ui/MathText';
 
 interface InteractiveBeamCanvasProps {
   input: BeamProblemInput;
@@ -278,9 +279,9 @@ export const InteractiveBeamCanvas: React.FC<InteractiveBeamCanvasProps> = ({
                   fontSize="11.5"
                   fontWeight="bold"
                   fill="#2563EB"
-                >
+                ><SvgMathText>
                   {load.label} = {load.qStart} кН/м
-                </text>
+                </SvgMathText></text>
               ) : (
                 <>
                   {Math.abs(load.qStart) > 1e-2 && (
@@ -303,9 +304,9 @@ export const InteractiveBeamCanvas: React.FC<InteractiveBeamCanvasProps> = ({
                       fontSize="11"
                       fontWeight="bold"
                       fill="#2563EB"
-                    >
+                    ><SvgMathText>
                       {load.label}_max = {load.qEnd} кН/м
-                    </text>
+                    </SvgMathText></text>
                   )}
                 </>
               )}
@@ -329,9 +330,9 @@ export const InteractiveBeamCanvas: React.FC<InteractiveBeamCanvasProps> = ({
                     fontSize="11.5"
                     fontWeight="bold"
                     fill="#1F2937"
-                  >
+                  ><SvgMathText>
                     Q̄ = {Q_resultant.toFixed(1)} кН (x_C={xCentroid.toFixed(2)}м)
-                  </text>
+                  </SvgMathText></text>
                 </g>
               )}
 
@@ -447,9 +448,9 @@ export const InteractiveBeamCanvas: React.FC<InteractiveBeamCanvasProps> = ({
                 fontSize="12"
                 fontWeight="bold"
                 fill="#1F2937"
-              >
+              ><SvgMathText>
                 {sup.label}
-              </text>
+              </SvgMathText></text>
             </g>
           );
         })}
@@ -487,9 +488,9 @@ export const InteractiveBeamCanvas: React.FC<InteractiveBeamCanvasProps> = ({
                   fontSize="11.5"
                   fontWeight="bold"
                   fill="#DC2626"
-                >
+                ><SvgMathText>
                   {load.label}={load.magnitude}кН
-                </text>
+                </SvgMathText></text>
               </g>
             );
           }
@@ -523,9 +524,9 @@ export const InteractiveBeamCanvas: React.FC<InteractiveBeamCanvasProps> = ({
                   fontSize="11.5"
                   fontWeight="bold"
                   fill="#D97706"
-                >
+                ><SvgMathText>
                   {load.label}={load.magnitude}кН·м
-                </text>
+                </SvgMathText></text>
               </g>
             );
           }

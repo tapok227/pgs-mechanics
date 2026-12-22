@@ -9,6 +9,8 @@ import {
 } from '@/types/mechanics';
 import { Plus, Trash2 } from 'lucide-react';
 import { MobileBeamEditor } from './MobileBeamEditor';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 interface QuickTableFormProps {
   input: BeamProblemInput;
@@ -147,7 +149,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
         <div className="mb-3 grid grid-cols-2 gap-3 text-xs">
           <div>
             <label className="block font-semibold text-gray-600">Длина балки L (м):</label>
-            <input
+            <NumberInput
               type="number"
               step="0.5"
               min="0.5"
@@ -160,7 +162,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
           </div>
           <div>
             <label className="block font-semibold text-gray-600">Допускаемое [σ] (МПа):</label>
-            <input
+            <NumberInput
               type="number"
               step="10"
               min="10"
@@ -198,7 +200,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                     />
                   </td>
                   <td className="px-2 py-1.5">
-                    <input
+                    <NumberInput
                       type="number"
                       step="0.1"
                       min="0"
@@ -260,7 +262,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
               title="Треугольная возрастающая нагрузка от 0 до q_max"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>◢ Треуг. (0 → q_max)</span>
+              <span><MathText>◢ Треуг. (0 → q_max)</MathText></span>
             </button>
             <button
               type="button"
@@ -269,7 +271,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
               title="Треугольная убывающая нагрузка от q_max до 0"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>◣ Треуг. (q_max → 0)</span>
+              <span><MathText>◣ Треуг. (q_max → 0)</MathText></span>
             </button>
           </div>
         </div>
@@ -279,10 +281,10 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
             <thead>
               <tr className="border-b border-gray-200 text-gray-500">
                 <th className="py-1 pr-2">Имя</th>
-                <th className="px-1.5 py-1">x_нач (м)</th>
-                <th className="px-1.5 py-1">x_кон (м)</th>
-                <th className="px-1.5 py-1">q_нач (кН/м)</th>
-                <th className="px-1.5 py-1">q_кон (кН/м)</th>
+                <th className="px-1.5 py-1"><MathText>x_нач (м)</MathText></th>
+                <th className="px-1.5 py-1"><MathText>x_кон (м)</MathText></th>
+                <th className="px-1.5 py-1"><MathText>q_нач (кН/м)</MathText></th>
+                <th className="px-1.5 py-1"><MathText>q_кон (кН/м)</MathText></th>
                 <th className="px-1.5 py-1">Форма</th>
                 <th className="py-1 pl-1 text-right">Удалить</th>
               </tr>
@@ -301,7 +303,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                       />
                     </td>
                     <td className="px-1.5 py-1.5">
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.1"
                         value={dl.xStart}
@@ -310,7 +312,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                       />
                     </td>
                     <td className="px-1.5 py-1.5">
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.1"
                         value={dl.xEnd}
@@ -319,7 +321,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                       />
                     </td>
                     <td className="px-1.5 py-1.5">
-                      <input
+                      <NumberInput
                         type="number"
                         step="1"
                         value={dl.qStart}
@@ -328,7 +330,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                       />
                     </td>
                     <td className="px-1.5 py-1.5">
-                      <input
+                      <NumberInput
                         type="number"
                         step="1"
                         value={dl.qEnd}
@@ -417,7 +419,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                       />
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.1"
                         value={pf.x}
@@ -426,7 +428,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                       />
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="5"
                         value={pf.magnitude}
@@ -435,7 +437,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                       />
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="15"
                         value={pf.angleDeg}
@@ -493,7 +495,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                       />
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.1"
                         value={pm.x}
@@ -502,7 +504,7 @@ export const QuickTableForm: React.FC<QuickTableFormProps> = ({
                       />
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="5"
                         value={pm.magnitude}

@@ -28,6 +28,8 @@ import {
   solveDynamicsMainTasks,
 } from '@/core/dynamics/dynamicsMainTasks';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText, SvgMathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'dynamics-main-tasks')!;
 const sectionMeta = getSectionMeta('dynamics');
@@ -100,7 +102,7 @@ const PhasePortraitSvg: React.FC<{
         <circle cx={toX(curX)} cy={toY(curV)} r="5" fill="#BE123C" stroke="#FFFFFF" strokeWidth="2" />
       )}
       <text x={padL} y={16} fontSize="11.5" fontWeight="700" fill="#1E293B">
-        {title}
+        <SvgMathText>{title}</SvgMathText>
       </text>
       <text x={padL - 8} y={padT + 4} fontSize="10" fill="#64748B" textAnchor="end" className="font-mono">
         {fmtNum(vMax, 2)}
@@ -203,9 +205,9 @@ export default function DynamicsMainTasksPage() {
                   ? 'bg-[#B45309] text-white shadow-xs'
                   : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
               }`}
-            >
+            ><MathText>
               {tab.label}
-            </button>
+            </MathText></button>
           );
         })}
       </div>
@@ -215,7 +217,7 @@ export default function DynamicsMainTasksPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className="space-y-1 text-xs">
             <span className="font-bold text-slate-700">Масса m (кг)</span>
-            <input
+            <NumberInput
               type="number"
               step="0.5"
               min="0.01"
@@ -267,7 +269,7 @@ export default function DynamicsMainTasksPage() {
               </div>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Момент t (с)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="0.1"
                   value={state.t}
@@ -276,8 +278,8 @@ export default function DynamicsMainTasksPage() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">Интервал от t_min (с)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>Интервал от t_min (с)</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.tMin}
@@ -286,8 +288,8 @@ export default function DynamicsMainTasksPage() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">до t_max (с)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>до t_max (с)</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.tMax}
@@ -320,7 +322,7 @@ export default function DynamicsMainTasksPage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Момент t (с)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="0.1"
                   value={state.t}
@@ -329,8 +331,8 @@ export default function DynamicsMainTasksPage() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">t_min (с)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>t_min (с)</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.tMin}
@@ -339,8 +341,8 @@ export default function DynamicsMainTasksPage() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">t_max (с)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>t_max (с)</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.tMax}
@@ -372,8 +374,8 @@ export default function DynamicsMainTasksPage() {
                           : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
-                      <div className="font-mono text-xs font-bold">{ic.label}</div>
-                      <div className="text-[10px] text-slate-500">{ic.hint}</div>
+                      <div className="font-mono text-xs font-bold"><MathText>{ic.label}</MathText></div>
+                      <div className="text-[10px] text-slate-500"><MathText>{ic.hint}</MathText></div>
                     </button>
                   ))}
                 </div>
@@ -382,7 +384,7 @@ export default function DynamicsMainTasksPage() {
               {state.inverseCase === 'const' ? (
                 <label className="space-y-1 text-xs">
                   <span className="font-bold text-slate-700">Постоянная сила Rₓ (Н)</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="1"
                     value={state.forceConst}
@@ -406,7 +408,7 @@ export default function DynamicsMainTasksPage() {
 
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Нач. координата x₀ (м)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.x0}
@@ -416,7 +418,7 @@ export default function DynamicsMainTasksPage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Нач. скорость v₀ (м/с)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.v0}
@@ -425,8 +427,8 @@ export default function DynamicsMainTasksPage() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">Интервал [0; t_end] (с)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>Интервал [0; t_end] (с)</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   min="0.2"
@@ -437,7 +439,7 @@ export default function DynamicsMainTasksPage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Расчётный момент t* (с)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="0.1"
                   min="0"
@@ -455,7 +457,7 @@ export default function DynamicsMainTasksPage() {
       {!result.ok && (
         <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{result.error}</span>
+          <span><MathText>{result.error}</MathText></span>
         </div>
       )}
 
@@ -489,7 +491,7 @@ export default function DynamicsMainTasksPage() {
                 <>
                   <span className="font-bold text-[#1D4ED8]">— v</span>
                   <span className="font-bold text-[#B45309]">— R = ma</span>
-                  <span className="font-bold text-[#BE123C]">— R_n</span>
+                  <span className="font-bold text-[#BE123C]"><MathText>— R_n</MathText></span>
                 </>
               }
             >

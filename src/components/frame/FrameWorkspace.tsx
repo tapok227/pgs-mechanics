@@ -33,6 +33,8 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { MobileFrameEditor } from './MobileFrameEditor';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText, SvgMathText } from '@/components/ui/MathText';
 
 interface FrameWorkspaceProps {
   input: FrameProblemInput;
@@ -610,9 +612,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
               }}
               className="shrink-0 rounded border border-gray-300 bg-[#F8F9FA] px-3 py-2 text-xs font-semibold text-[#1F2937] transition hover:border-[#065F46] hover:bg-[#065F46]/5 active:bg-[#065F46]/10 md:py-1.5"
               title={preset.sourceNote}
-            >
+            ><MathText>
               {preset.title}
-            </button>
+            </MathText></button>
           ))}
         </div>
       </div>
@@ -648,9 +650,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                     ? 'bg-[#065F46] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
-              >
+              ><MathText>
                 {btn.label}
-              </button>
+              </MathText></button>
             ))}
           </div>
         </div>
@@ -681,17 +683,10 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
-                  <span>{m.label}</span>
+                  <span><MathText>{m.label}</MathText></span>
                 </button>
               );
             })}
-            {canvasMode === 'add_element' && (
-              <span className="rounded bg-blue-50 px-2 py-1 text-[11px] font-bold text-[#1E3A8A]">
-                {pendingStartNodeId
-                  ? 'Выберите 2-й узел (или точку сетки) для конца стержня'
-                  : 'Кликните 1-й узел (или точку сетки)'}
-              </span>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -731,7 +726,6 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                 className="inline-flex min-h-8 min-w-8 items-center justify-center gap-0.5 rounded border border-gray-300 bg-gray-50 px-2 py-1 text-xs font-extrabold text-[#1F2937] hover:bg-gray-100"
               >
                 <ZoomOut className="h-3.5 w-3.5" />
-                <span>−</span>
               </button>
               <button
                 type="button"
@@ -740,7 +734,6 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                 className="inline-flex min-h-8 min-w-8 items-center justify-center gap-0.5 rounded border border-[#065F46]/40 bg-emerald-50 px-2 py-1 text-xs font-extrabold text-[#065F46] hover:bg-emerald-100"
               >
                 <ZoomIn className="h-3.5 w-3.5" />
-                <span>+</span>
               </button>
               <button
                 type="button"
@@ -757,6 +750,15 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
       </div>
 
       {/* 3. Векторный 2D-холст рамы и наложенных эпюр */}
+      <div className="relative">
+        {/* Подсказка лежит поверх холста: появляясь, она не сдвигает чертёж под курсором */}
+        {canvasMode === 'add_element' && (
+          <span className="pointer-events-none absolute left-3 right-3 top-3 z-10 mx-auto w-fit rounded bg-blue-50/95 px-2 py-1 text-center text-[11px] font-bold text-[#1E3A8A] shadow-xs print:hidden">
+            {pendingStartNodeId
+              ? 'Выберите 2-й узел (или точку сетки) для конца стержня'
+              : 'Кликните 1-й узел (или точку сетки)'}
+          </span>
+        )}
       <div className="rounded-lg border border-gray-300 bg-white p-2.5 shadow-xs md:p-4">
         <svg
           ref={svgRef}
@@ -772,7 +774,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
               ? 'cursor-grabbing touch-none'
               : zoom > 1
               ? 'cursor-grab touch-none'
-              : 'touch-pan-y'
+              : 'touch-pan-x touch-pan-y'
           }`}
         >
           <defs>
@@ -1110,9 +1112,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                     fontSize="11.5"
                     fontWeight="bold"
                     fill="#DC2626"
-                  >
+                  ><SvgMathText>
                     {load.label}={Math.abs(load.magnitude_kN)}кН
-                  </text>
+                  </SvgMathText></text>
                 </g>
               );
             }
@@ -1158,9 +1160,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                     fontSize="11.5"
                     fontWeight="bold"
                     fill="#D97706"
-                  >
+                  ><SvgMathText>
                     {load.label}={Math.abs(load.moment_kNm)}кН·м
-                  </text>
+                  </SvgMathText></text>
                 </g>
               );
             }
@@ -1212,9 +1214,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                     fontSize="11.5"
                     fontWeight="bold"
                     fill="#DC2626"
-                  >
+                  ><SvgMathText>
                     {load.label}={load.magnitude_kN}кН
-                  </text>
+                  </SvgMathText></text>
                 </g>
               );
             }
@@ -1305,9 +1307,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                         fontSize="10.5"
                         fontWeight="bold"
                         fill="#2563EB"
-                      >
+                      ><SvgMathText>
                         R_{r.nodeLabel.split(' ')[0]}y={r.Ry_kN.toFixed(1)}
-                      </text>
+                      </SvgMathText></text>
                     </g>
                   )}
                   {Math.abs(r.Rx_kN) > 1e-2 && (
@@ -1328,9 +1330,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                         fontSize="10.5"
                         fontWeight="bold"
                         fill="#2563EB"
-                      >
+                      ><SvgMathText>
                         R_{r.nodeLabel.split(' ')[0]}x={r.Rx_kN.toFixed(1)}
-                      </text>
+                      </SvgMathText></text>
                     </g>
                   )}
                 </g>
@@ -1439,9 +1441,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                   stroke="#F8F9FA"
                   strokeWidth="3"
                   paintOrder="stroke"
-                >
+                ><SvgMathText>
                   {node.label} ({node.x}; {node.y})
-                </text>
+                </SvgMathText></text>
               </g>
             );
           })}
@@ -1472,6 +1474,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
           )}
         </svg>
       </div>
+      </div>
 
       {/* 4. Визир сечений по стержням рамы (Crosshair Sync для N, Q, M) */}
       {output.isStable && activeElementResult && activeCrosshairSample && (
@@ -1500,9 +1503,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                       ? 'bg-[#065F46] text-white'
                       : 'bg-gray-100 text-[#1F2937] hover:bg-gray-200'
                   }`}
-                >
+                ><MathText>
                   {er.label}
-                </button>
+                </MathText></button>
               ))}
             </div>
           </div>
@@ -1566,9 +1569,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                       )
                     }
                     className="min-h-10 rounded-md border border-gray-300 bg-gray-50 text-xs font-extrabold text-[#1F2937] active:scale-95"
-                  >
+                  ><MathText>
                     {btn.label}
-                  </button>
+                  </MathText></button>
                 ))}
               </div>
             </div>
@@ -1650,7 +1653,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
             <div className="flex items-center gap-2">
               <label className="flex items-center gap-1 text-[11px] font-semibold text-gray-600">
                 <span>[σ]=</span>
-                <input
+                <NumberInput
                   type="number"
                   step="10"
                   min="10"
@@ -1702,7 +1705,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                       />
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.5"
                         value={n.x}
@@ -1715,7 +1718,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                       />
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.5"
                         value={n.y}
@@ -1982,7 +1985,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                         </select>
                       </td>
                       <td>
-                        <input
+                        <NumberInput
                           type="number"
                           step="1"
                           value={dl.qStart_kNm}
@@ -1993,7 +1996,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                         />
                       </td>
                       <td>
-                        <input
+                        <NumberInput
                           type="number"
                           step="1"
                           value={dl.qEnd_kNm}
@@ -2129,7 +2132,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                       </select>
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="5"
                         value={nf.magnitude_kN}
@@ -2141,7 +2144,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                       <span className="text-[10px] text-gray-500">кН</span>
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="15"
                         value={nf.angleDeg}
@@ -2190,7 +2193,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                       </select>
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="2"
                         value={mf.magnitude_kN}
@@ -2203,14 +2206,16 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                     </td>
                     <td>
                       t=
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.05"
                         min="0.05"
                         max="0.95"
                         value={mf.tPosition}
                         onChange={(e) =>
-                          updateLoad(mf.id, { tPosition: Number(e.target.value) })
+                          updateLoad(mf.id, {
+                            tPosition: Math.max(0, Math.min(1, Number(e.target.value))),
+                          })
                         }
                         className="w-12 rounded border px-1 py-0.5"
                       />
@@ -2253,7 +2258,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                       </select>
                     </td>
                     <td>
-                      <input
+                      <NumberInput
                         type="number"
                         step="5"
                         value={mm.moment_kNm}
@@ -2266,14 +2271,16 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                     </td>
                     <td>
                       t=
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.05"
                         min="0.05"
                         max="0.95"
                         value={mm.tPosition}
                         onChange={(e) =>
-                          updateLoad(mm.id, { tPosition: Number(e.target.value) })
+                          updateLoad(mm.id, {
+                            tPosition: Math.max(0, Math.min(1, Number(e.target.value))),
+                          })
                         }
                         className="w-12 rounded border px-1 py-0.5"
                       />
@@ -2318,10 +2325,10 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                 <BookOpen className="h-4 w-4 shrink-0" />
                 <span>Кафедра ПГС • Строительная механика (Плоские рамы 2D)</span>
               </div>
-              <h2 className="mt-1 text-base font-bold tracking-tight text-[#1F2937] md:text-xl">
+              <h2 className="mt-1 text-base font-bold tracking-tight text-[#1F2937] md:text-xl"><MathText>
                 {academicDoc.title}
-              </h2>
-              <p className="text-xs text-gray-600 md:text-sm">{academicDoc.subtitle}</p>
+              </MathText></h2>
+              <p className="text-xs text-gray-600 md:text-sm"><MathText>{academicDoc.subtitle}</MathText></p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -2345,9 +2352,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
             <h3 className="mb-2 border-l-4 border-[#1F2937] pl-3 text-sm font-bold uppercase tracking-wide text-[#1F2937] md:text-base">
               I. Геометрия стержней и приведение внешних нагрузок (FBD)
             </h3>
-            <p className="mb-3 text-xs text-gray-700 md:text-sm">
+            <p className="mb-3 text-xs text-gray-700 md:text-sm"><MathText>
               {academicDoc.fbdSection.description}
-            </p>
+            </MathText></p>
             <div className="space-y-2.5 rounded-md border border-gray-200 bg-[#F8F9FA] p-2.5 md:p-4">
               {academicDoc.fbdSection.steps.map((step, idx) => (
                 <FrameFormulaStep key={idx} step={step} />
@@ -2380,7 +2387,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
               III. Внутренние усилия N, Q, M по стержням рамы
             </h3>
             <p className="mb-4 text-xs text-gray-700 md:text-sm">
-              {academicDoc.elementsSection.introText}
+              <MathText>{academicDoc.elementsSection.introText}</MathText>
             </p>
             <div className="space-y-4">
               {academicDoc.elementsSection.rows.map((row) => (
@@ -2389,9 +2396,9 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
                   className="rounded-md border border-gray-300 bg-[#F8F9FA] p-2.5 md:p-4"
                 >
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 border-b border-gray-200 pb-2">
-                    <span className="text-sm font-bold text-[#1F2937] md:text-base">
+                    <span className="text-sm font-bold text-[#1F2937] md:text-base"><MathText>
                       {row.label}
-                    </span>
+                    </MathText></span>
                     <span className="rounded border border-gray-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold">
                       L = {row.length_m.toFixed(2)} м • α = {row.angleDeg}°
                     </span>
@@ -2415,8 +2422,12 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
               {academicDoc.strengthSection.steps.map((step, idx) => (
                 <FrameFormulaStep key={idx} step={step} />
               ))}
-              <div className="mt-3 border-t border-gray-300 pt-2.5 text-sm font-semibold text-[#065F46]">
-                Итоговый вывод: {academicDoc.strengthSection.conclusionText}
+              <div
+ className={`mt-3 border-t border-gray-300 pt-2.5 text-sm font-semibold ${
+ academicDoc.strengthSection.isStrengthOk ? 'text-[#065F46]' : 'text-red-700'
+ }`}
+ >
+                Итоговый вывод: <MathText>{academicDoc.strengthSection.conclusionText}</MathText>
               </div>
             </div>
           </section>
@@ -2428,12 +2439,12 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
 
 const FrameFormulaStep: React.FC<{ step: AcademicFormulaStep }> = ({ step }) => (
   <div className="text-sm">
-    {step.label && <div className="font-medium text-gray-800">{step.label}</div>}
+    {step.label && <div className="font-medium text-gray-800"><MathText>{step.label}</MathText></div>}
     <div className="pl-2">
       <KatexBlock math={step.katex} />
     </div>
     {step.note && (
-      <div className="mt-0.5 text-xs font-medium text-[#065F46]">{step.note}</div>
+      <div className="mt-0.5 text-xs font-medium text-[#065F46]"><MathText>{step.note}</MathText></div>
     )}
   </div>
 );

@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import katex from 'katex';
+import { useFitFormula } from './useFitFormula';
 
 interface KatexFormulaProps {
   math: string;
@@ -26,14 +27,20 @@ export const KatexFormula: React.FC<KatexFormulaProps> = ({
     }
   }, [math, inline]);
 
+  // один и тот же объект, чтобы React не затирал подогнанную формулу при перерисовке
+  const inner = useMemo(() => ({ __html: html }), [html]);
+  const ref = useRef<HTMLSpanElement>(null);
+  useFitFormula(ref, math, html, inline);
+
   return (
     <span
+      ref={ref}
       className={
         inline
-          ? `inline-block max-w-full overflow-x-auto align-middle ${className}`
+          ? `-my-1 inline-block max-w-full overflow-x-auto overflow-y-hidden px-0.5 py-1 align-middle ${className}`
           : `my-1.5 block max-w-full overflow-x-auto py-1 ${className}`
       }
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={inner}
     />
   );
 };

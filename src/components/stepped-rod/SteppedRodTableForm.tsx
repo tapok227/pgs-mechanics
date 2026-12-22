@@ -1,6 +1,8 @@
 import React from 'react';
 import { SteppedRodProblemInput } from '@/types/mechanics';
 import { Plus, Trash2 } from 'lucide-react';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 interface SteppedRodTableFormProps {
   input: SteppedRodProblemInput;
@@ -100,7 +102,7 @@ export const SteppedRodTableForm: React.FC<SteppedRodTableFormProps> = ({
             <label className="block font-semibold text-gray-700">
               Базовая площадь A (мм²):
             </label>
-            <input
+            <NumberInput
               type="number"
               step="50"
               min="10"
@@ -114,7 +116,7 @@ export const SteppedRodTableForm: React.FC<SteppedRodTableFormProps> = ({
               <label className="block font-semibold text-gray-700">
                 [σ] допускаемое (МПа):
               </label>
-              <input
+              <NumberInput
                 type="number"
                 step="10"
                 value={input.allowableStress_MPa}
@@ -131,7 +133,7 @@ export const SteppedRodTableForm: React.FC<SteppedRodTableFormProps> = ({
               <label className="block font-semibold text-gray-700">
                 [Δl] допуск. удл. (мм):
               </label>
-              <input
+              <NumberInput
                 type="number"
                 step="0.1"
                 value={input.allowableElongation_mm}
@@ -169,9 +171,9 @@ export const SteppedRodTableForm: React.FC<SteppedRodTableFormProps> = ({
             <thead>
               <tr className="border-b border-gray-200 text-gray-500">
                 <th className="py-1.5 pr-2">Ступень</th>
-                <th className="px-2 py-1.5">Длина l_i (м)</th>
+                <th className="px-2 py-1.5"><MathText>Длина l_i (м)</MathText></th>
                 <th className="px-2 py-1.5">Множитель (1A, 2A, ...)</th>
-                <th className="px-2 py-1.5">Площадь A_i (мм²)</th>
+                <th className="px-2 py-1.5"><MathText>Площадь A_i (мм²)</MathText></th>
                 <th className="py-1.5 pl-2 text-right">Удалить</th>
               </tr>
             </thead>
@@ -187,7 +189,7 @@ export const SteppedRodTableForm: React.FC<SteppedRodTableFormProps> = ({
                     />
                   </td>
                   <td className="px-2 py-1.5">
-                    <input
+                    <NumberInput
                       type="number"
                       step="0.1"
                       min="0.05"
@@ -199,7 +201,7 @@ export const SteppedRodTableForm: React.FC<SteppedRodTableFormProps> = ({
                     />
                   </td>
                   <td className="px-2 py-1.5">
-                    <input
+                    <NumberInput
                       type="number"
                       step="0.5"
                       min="0.1"
@@ -268,7 +270,7 @@ export const SteppedRodTableForm: React.FC<SteppedRodTableFormProps> = ({
                     />
                   </td>
                   <td className="px-2 py-1.5">
-                    <input
+                    <NumberInput
                       type="number"
                       step="0.1"
                       value={load.x_m}
@@ -277,7 +279,7 @@ export const SteppedRodTableForm: React.FC<SteppedRodTableFormProps> = ({
                     />
                   </td>
                   <td className="px-2 py-1.5">
-                    <input
+                    <NumberInput
                       type="number"
                       step="5"
                       value={load.force_kN}

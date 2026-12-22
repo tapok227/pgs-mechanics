@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { SteppedRodProblemInput } from '@/types/mechanics';
 import { SteppedRodSolverOutput } from '@/core/solver/rodAndShaftSolver';
+import { SvgMathText } from '@/components/ui/MathText';
 
 interface SteppedRodCanvasProps {
   input: SteppedRodProblemInput;
@@ -88,7 +89,7 @@ export const SteppedRodCanvas: React.FC<SteppedRodCanvasProps> = ({
             <line x1="0" y1="0" x2="0" y2="8" stroke="#D1D5DB" strokeWidth="1.2" />
           </pattern>
           <marker
-            id="rod-force-arrow-pos"
+            id="rod-force-arrow"
             viewBox="0 0 10 10"
             refX="9"
             refY="5"
@@ -97,17 +98,6 @@ export const SteppedRodCanvas: React.FC<SteppedRodCanvasProps> = ({
             orient="auto"
           >
             <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#DC2626" />
-          </marker>
-          <marker
-            id="rod-force-arrow-neg"
-            viewBox="0 0 10 10"
-            refX="1"
-            refY="5"
-            markerWidth="6"
-            markerHeight="6"
-            orient="auto"
-          >
-            <path d="M 10 1.5 L 0 5 L 10 8.5 z" fill="#DC2626" />
           </marker>
         </defs>
 
@@ -151,9 +141,9 @@ export const SteppedRodCanvas: React.FC<SteppedRodCanvasProps> = ({
               textAnchor="middle"
               fontSize="11"
               fill="#4B5563"
-            >
+            ><SvgMathText>
               l_{seg.index} = {seg.length_m} м
-            </text>
+            </SvgMathText></text>
           </g>
         ))}
 
@@ -227,7 +217,7 @@ export const SteppedRodCanvas: React.FC<SteppedRodCanvasProps> = ({
                 y2={yCenter}
                 stroke="#DC2626"
                 strokeWidth="3"
-                markerEnd={isRight ? 'url(#rod-force-arrow-pos)' : 'url(#rod-force-arrow-neg)'}
+                markerEnd="url(#rod-force-arrow)"
               />
               <circle cx={px} cy={yCenter} r="4" fill="#DC2626" />
               <text
@@ -237,9 +227,9 @@ export const SteppedRodCanvas: React.FC<SteppedRodCanvasProps> = ({
                 fontSize="12"
                 fontWeight="bold"
                 fill="#DC2626"
-              >
+              ><SvgMathText>
                 {load.label} = {Math.abs(load.force_kN)} кН
-              </text>
+              </SvgMathText></text>
             </g>
           );
         })}

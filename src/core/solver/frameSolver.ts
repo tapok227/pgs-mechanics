@@ -269,15 +269,39 @@ export function solveFrameProblem(input: FrameProblemInput): FrameSolverOutput {
       (l) => l.kind === 'member_distributed' && l.elementId === el.id
     );
 
+    const startHasHinge = Boolean(el.releaseStart || nStartOrig.isHinge);
+    const endHasHinge = Boolean(el.releaseEnd || nEndOrig.isHinge);
+
+    const clampT = (t: number) => Math.max(0, Math.min(1, Number(t.toFixed(4))));
+    // Момент у шарнирного конца действует на стержень, а не на узел: чуть отступаем внутрь
+    const momentT = (t: number) => {
+      const v = clampT(t);
+      if (v === 0 && startHasHinge) return 0.001;
+      if (v === 1 && endHasHinge) return 0.999;
+      return v;
+    };
+
     const tPoints = new Set<number>([0, 1]);
     for (const pf of memberPointForces) {
-      if (pf.kind === 'member_point_force') {
-        tPoints.add(Math.max(0.02, Math.min(0.98, Number(pf.tPosition.toFixed(4)))));
-      }
+      if (pf.kind === 'member_point_force') tPoints.add(clampT(pf.tPosition));
     }
     for (const pm of memberMoments) {
-      if (pm.kind === 'member_moment') {
-        tPoints.add(Math.max(0.02, Math.min(0.98, Number(pm.tPosition.toFixed(4)))));
+      if (pm.kind === 'member_moment') tPoints.add(momentT(pm.tPosition));
+    }
+
+    // Нагрузки ровно на конце стержня передаются в соответствующий узел рамы
+    for (const [t, nodeId] of [[0, el.nodeStartId], [1, el.nodeEndId]] as const) {
+      const node = subNodes[nodeMap.get(nodeId)!];
+      for (const pf of memberPointForces) {
+        if (pf.kind === 'member_point_force' && clampT(pf.tPosition) === t) {
+          node.Fx += pf.magnitude_kN * -sin;
+          node.Fy += pf.magnitude_kN * cos;
+        }
+      }
+      for (const pm of memberMoments) {
+        if (pm.kind === 'member_moment' && momentT(pm.tPosition) === t) {
+          node.Mz += pm.moment_kNm;
+        }
       }
     }
 
@@ -300,10 +324,7 @@ export function solveFrameProblem(input: FrameProblemInput): FrameSolverOutput {
 
         // Силы перпендикулярно стержню в данной точке (например, P2 на CB)
         for (const pf of memberPointForces) {
-          if (
-            pf.kind === 'member_point_force' &&
-            Math.abs(pf.tPosition - t) < 1e-3
-          ) {
+          if (pf.kind === 'member_point_force' && clampT(pf.tPosition) === t) {
             // Локальная ось +y имеет направляющие (-sin, cos)
             Fx += pf.magnitude_kN * -sin;
             Fy += pf.magnitude_kN * cos;
@@ -311,7 +332,7 @@ export function solveFrameProblem(input: FrameProblemInput): FrameSolverOutput {
         }
         // Сосредоточенные моменты на стержне (например, M на CB)
         for (const pm of memberMoments) {
-          if (pm.kind === 'member_moment' && Math.abs(pm.tPosition - t) < 1e-3) {
+          if (pm.kind === 'member_moment' && momentT(pm.tPosition) === t) {
             Mz += pm.moment_kNm;
           }
         }
@@ -334,9 +355,6 @@ export function solveFrameProblem(input: FrameProblemInput): FrameSolverOutput {
     // Перевод единиц в кН и м: E [МПа] = E * 1000 [кН/м^2]
     const EA = el.E_MPa * 1000 * (el.A_cm2 * 1e-4);
     const EI = el.E_MPa * 1000 * (el.Iz_cm4 * 1e-8);
-
-    const startHasHinge = Boolean(el.releaseStart || nStartOrig.isHinge);
-    const endHasHinge = Boolean(el.releaseEnd || nEndOrig.isHinge);
 
     for (let i = 0; i < sortedT.length - 1; i++) {
       const t1 = sortedT[i];

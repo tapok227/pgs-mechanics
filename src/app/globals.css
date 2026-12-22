@@ -108,6 +108,14 @@ body {
   }
 }
 
+/* Подписи на схемах читаются поверх линий и стрелок */
+[data-diagrams] svg text:not([fill="#FFFFFF"], [fill="#fff"], [fill="white"]) {
+  paint-order: stroke fill;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 /* Печать РГР / шпаргалок */
 @page {
   size: A4 portrait;

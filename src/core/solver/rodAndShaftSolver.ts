@@ -405,8 +405,10 @@ export function solveCompositeSection(parts: CompositePartInput[]): CompositeSec
     Izy_central_cm4 += p.Izy_own_cm4 + p.A_cm2 * a_y * b_z;
   }
 
-  // Угол наклона главных центральных осей: tg(2*alpha_0) = 2 * I_zy / (I_z - I_y)
-  const alpha0_rad = 0.5 * Math.atan2(2 * Izy_central_cm4, Iz_central_cm4 - Iy_central_cm4);
+  // Угол от оси Z до оси максимального момента инерции (против ч.с.):
+  // tg(2*alpha_0) = -2 * I_zy / (I_z - I_y). «|| 0» убирает -0, иначе atan2 дает -90° вместо 90°.
+  const alpha0_rad =
+    0.5 * Math.atan2(-2 * Izy_central_cm4 || 0, Iz_central_cm4 - Iy_central_cm4);
   const alpha0_deg = Number(((alpha0_rad * 180) / Math.PI).toFixed(2));
 
   const halfSum = 0.5 * (Iz_central_cm4 + Iy_central_cm4);

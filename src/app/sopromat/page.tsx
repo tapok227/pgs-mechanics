@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { BookOpen, FileSpreadsheet } from 'lucide-react';
 import { SopromatPlatform } from '@/components/sopromat/SopromatPlatform';
+import { MathText } from '@/components/ui/MathText';
 
 const RELATED_THEORY = [
   { href: '/theory#stat-6', label: 'I.6 Условия равновесия' },
@@ -28,7 +29,7 @@ export default function SopromatPage() {
               className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 font-bold text-[#4338CA] transition hover:bg-indigo-100"
             >
               <BookOpen className="h-3.5 w-3.5" />
-              <span>{item.label}</span>
+              <span><MathText>{item.label}</MathText></span>
             </Link>
           ))}
         </div>

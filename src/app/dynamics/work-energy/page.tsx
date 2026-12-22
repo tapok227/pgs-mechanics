@@ -25,6 +25,8 @@ import {
   solveWorkEnergy,
 } from '@/core/dynamics/workEnergy';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText, plainMath } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'work-energy')!;
 const sectionMeta = getSectionMeta('dynamics');
@@ -93,7 +95,7 @@ function WorkItemsEditor({
             >
               {WORK_KINDS.map((k) => (
                 <option key={k.id} value={k.id}>
-                  {k.label}
+                  {plainMath(k.label)}
                 </option>
               ))}
             </select>
@@ -110,15 +112,15 @@ function WorkItemsEditor({
               <>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">P (Н)</span>
-                  <input type="number" step="any" value={it.f} onChange={(e) => update(it.id, 'f', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.f} onChange={(e) => update(it.id, 'f', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">s (м)</span>
-                  <input type="number" step="any" value={it.s} onChange={(e) => update(it.id, 's', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.s} onChange={(e) => update(it.id, 's', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">α (°)</span>
-                  <input type="number" step="any" value={it.angleDeg} onChange={(e) => update(it.id, 'angleDeg', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.angleDeg} onChange={(e) => update(it.id, 'angleDeg', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
               </>
             )}
@@ -126,11 +128,11 @@ function WorkItemsEditor({
               <>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">m (кг)</span>
-                  <input type="number" step="any" value={it.m} onChange={(e) => update(it.id, 'm', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.m} onChange={(e) => update(it.id, 'm', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">h (м, +вниз / −вверх)</span>
-                  <input type="number" step="any" value={it.h} onChange={(e) => update(it.id, 'h', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.h} onChange={(e) => update(it.id, 'h', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
               </>
             )}
@@ -138,15 +140,15 @@ function WorkItemsEditor({
               <>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">c (Н/м)</span>
-                  <input type="number" step="any" value={it.c} onChange={(e) => update(it.id, 'c', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.c} onChange={(e) => update(it.id, 'c', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">λ₀ (м)</span>
-                  <input type="number" step="any" value={it.lambda0} onChange={(e) => update(it.id, 'lambda0', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.lambda0} onChange={(e) => update(it.id, 'lambda0', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">λ₁ (м)</span>
-                  <input type="number" step="any" value={it.lambda1} onChange={(e) => update(it.id, 'lambda1', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.lambda1} onChange={(e) => update(it.id, 'lambda1', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
               </>
             )}
@@ -154,11 +156,11 @@ function WorkItemsEditor({
               <>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">M (Н·м)</span>
-                  <input type="number" step="any" value={it.torque} onChange={(e) => update(it.id, 'torque', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.torque} onChange={(e) => update(it.id, 'torque', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">Δφ (рад)</span>
-                  <input type="number" step="any" value={it.dPhi} onChange={(e) => update(it.id, 'dPhi', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.dPhi} onChange={(e) => update(it.id, 'dPhi', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
               </>
             )}
@@ -166,15 +168,15 @@ function WorkItemsEditor({
               <>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">f</span>
-                  <input type="number" step="any" value={it.mu} onChange={(e) => update(it.id, 'mu', Number(e.target.value))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.mu} onChange={(e) => update(it.id, 'mu', Number(e.target.value))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">N (Н)</span>
-                  <input type="number" step="any" value={it.normalN} onChange={(e) => update(it.id, 'normalN', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.normalN} onChange={(e) => update(it.id, 'normalN', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
                 <label className="flex items-center gap-1">
                   <span className="text-slate-500">s (м)</span>
-                  <input type="number" step="any" value={it.s} onChange={(e) => update(it.id, 's', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                  <NumberInput type="number" step="any" value={it.s} onChange={(e) => update(it.id, 's', Number(e.target.value))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                 </label>
               </>
             )}
@@ -227,9 +229,9 @@ export default function WorkEnergyPage() {
                 ? 'border-[#B45309] bg-[#B45309] text-white shadow-xs'
                 : 'border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:bg-amber-50'
             }`}
-          >
+          ><MathText>
             {m.label}
-          </button>
+          </MathText></button>
         ))}
       </div>
 
@@ -242,27 +244,27 @@ export default function WorkEnergyPage() {
             <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3 lg:grid-cols-6">
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Время Δt (с)</span>
-                <input type="number" min={0.01} step="any" value={state.workTime} onChange={(e) => patch('workTime', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
+                <NumberInput type="number" min={0.01} step="any" value={state.workTime} onChange={(e) => patch('workTime', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">P (Н) для N_пост</span>
-                <input type="number" step="any" value={state.powerForce} onChange={(e) => patch('powerForce', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
+                <span className="font-bold text-slate-700"><MathText>P (Н) для N_пост</MathText></span>
+                <NumberInput type="number" step="any" value={state.powerForce} onChange={(e) => patch('powerForce', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">v (м/с)</span>
-                <input type="number" step="any" value={state.powerVel} onChange={(e) => patch('powerVel', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
+                <NumberInput type="number" step="any" value={state.powerVel} onChange={(e) => patch('powerVel', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">α (°)</span>
-                <input type="number" step="any" value={state.powerAngleDeg} onChange={(e) => patch('powerAngleDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
+                <NumberInput type="number" step="any" value={state.powerAngleDeg} onChange={(e) => patch('powerAngleDeg', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">M (Н·м) для N_вр</span>
-                <input type="number" step="any" value={state.powerTorque} onChange={(e) => patch('powerTorque', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
+                <span className="font-bold text-slate-700"><MathText>M (Н·м) для N_вр</MathText></span>
+                <NumberInput type="number" step="any" value={state.powerTorque} onChange={(e) => patch('powerTorque', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">n (об/мин)</span>
-                <input type="number" step="any" value={state.powerRpm} onChange={(e) => patch('powerRpm', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
+                <NumberInput type="number" step="any" value={state.powerRpm} onChange={(e) => patch('powerRpm', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" />
               </label>
             </div>
           </div>
@@ -319,7 +321,7 @@ export default function WorkEnergyPage() {
                   >
                     <option value="transl">Поступательное (mv²/2)</option>
                     <option value="rot">Вращательное (Jω²/2)</option>
-                    <option value="planar">Плоское (mv_C²/2 + J_Cω²/2)</option>
+                    <option value="planar">Плоское (mv²/2 + Jω²/2)</option>
                   </select>
                   <button
                     type="button"
@@ -334,11 +336,11 @@ export default function WorkEnergyPage() {
                     <>
                       <label className="flex items-center gap-1">
                         <span className="text-slate-500">m (кг)</span>
-                        <input type="number" step="any" value={b.m} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, m: Number(e.target.value) } : x)))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                        <NumberInput type="number" step="any" value={b.m} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, m: Number(e.target.value) } : x)))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                       </label>
                       <label className="flex items-center gap-1">
-                        <span className="text-slate-500">v_C (м/с)</span>
-                        <input type="number" step="any" value={b.v} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, v: Number(e.target.value) } : x)))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                        <span className="text-slate-500"><MathText>v_C (м/с)</MathText></span>
+                        <NumberInput type="number" step="any" value={b.v} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, v: Number(e.target.value) } : x)))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                       </label>
                     </>
                   )}
@@ -346,7 +348,7 @@ export default function WorkEnergyPage() {
                     <>
                       <label className="flex items-center gap-1">
                         <span className="text-slate-500">J (кг·м²)</span>
-                        <input type="number" step="any" value={b.jc} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, jc: Number(e.target.value) } : x)))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                        <NumberInput type="number" step="any" value={b.jc} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, jc: Number(e.target.value) } : x)))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                       </label>
                       {b.motion === 'planar' && (
                         <label className="inline-flex items-center gap-1.5 text-slate-700">
@@ -357,18 +359,18 @@ export default function WorkEnergyPage() {
                               patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, rollLinked: e.target.checked } : x)))
                             }
                           />
-                          <span>ω = v_C / R</span>
+                          <span><MathText>ω = v_C / R</MathText></span>
                         </label>
                       )}
                       {b.motion === 'planar' && b.rollLinked ? (
                         <label className="flex items-center gap-1">
                           <span className="text-slate-500">R (м)</span>
-                          <input type="number" step="any" value={b.radius} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, radius: Number(e.target.value) } : x)))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                          <NumberInput type="number" step="any" value={b.radius} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, radius: Number(e.target.value) } : x)))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                         </label>
                       ) : (
                         <label className="flex items-center gap-1">
                           <span className="text-slate-500">ω (рад/с)</span>
-                          <input type="number" step="any" value={b.omega} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, omega: Number(e.target.value) } : x)))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                          <NumberInput type="number" step="any" value={b.omega} onChange={(e) => patch('keBodies', state.keBodies.map((x) => (x.id === b.id ? { ...x, omega: Number(e.target.value) } : x)))} className="w-20 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                         </label>
                       )}
                     </>
@@ -396,27 +398,27 @@ export default function WorkEnergyPage() {
                       ? 'border-slate-900 bg-slate-900 text-white'
                       : 'border-slate-200 bg-slate-50 text-slate-700'
                   }`}
-                >
+                ><MathText>
                   {g.label}
-                </button>
+                </MathText></button>
               ))}
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:max-w-lg">
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Начальная скорость v₀ (м/с)</span>
-                <input type="number" min={0} step="any" value={state.thV0} onChange={(e) => patch('thV0', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                <NumberInput type="number" min={0} step="any" value={state.thV0} onChange={(e) => patch('thV0', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
               </label>
               {state.theoremGoal === 'stopping_dist' && (
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">Сила сопротивления F_сопр (Н)</span>
-                  <input type="number" min={0.01} step="any" value={state.thResistForce} onChange={(e) => patch('thResistForce', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                  <span className="font-bold text-slate-700"><MathText>Сила сопротивления F_сопр (Н)</MathText></span>
+                  <NumberInput type="number" min={0.01} step="any" value={state.thResistForce} onChange={(e) => patch('thResistForce', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                 </label>
               )}
               {state.theoremGoal === 'verify' && (
                 <label className="space-y-1 text-xs">
                   <span className="font-bold text-slate-700">Конечная скорость v₁ (м/с)</span>
-                  <input type="number" min={0} step="any" value={state.thV1Verify} onChange={(e) => patch('thV1Verify', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                  <NumberInput type="number" min={0} step="any" value={state.thV1Verify} onChange={(e) => patch('thV1Verify', Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
                 </label>
               )}
             </div>
@@ -459,17 +461,17 @@ export default function WorkEnergyPage() {
                   </select>
                   <label className="flex items-center gap-1">
                     <span className="text-slate-500">m (кг)</span>
-                    <input type="number" step="any" value={tb.m} onChange={(e) => patch('thBodies', state.thBodies.map((x) => (x.id === tb.id ? { ...x, m: Number(e.target.value) } : x)))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                    <NumberInput type="number" step="any" value={tb.m} onChange={(e) => patch('thBodies', state.thBodies.map((x) => (x.id === tb.id ? { ...x, m: Number(e.target.value) } : x)))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                   </label>
                   {tb.kind === 'rot_linked' && (
                     <>
                       <label className="flex items-center gap-1">
                         <span className="text-slate-500">R (м)</span>
-                        <input type="number" step="any" value={tb.radius} onChange={(e) => patch('thBodies', state.thBodies.map((x) => (x.id === tb.id ? { ...x, radius: Number(e.target.value) } : x)))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                        <NumberInput type="number" step="any" value={tb.radius} onChange={(e) => patch('thBodies', state.thBodies.map((x) => (x.id === tb.id ? { ...x, radius: Number(e.target.value) } : x)))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                       </label>
                       <label className="flex items-center gap-1">
                         <span className="text-slate-500">J (опц.)</span>
-                        <input type="number" step="any" value={tb.jCustom} onChange={(e) => patch('thBodies', state.thBodies.map((x) => (x.id === tb.id ? { ...x, jCustom: Number(e.target.value) } : x)))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
+                        <NumberInput type="number" step="any" value={tb.jCustom} onChange={(e) => patch('thBodies', state.thBodies.map((x) => (x.id === tb.id ? { ...x, jCustom: Number(e.target.value) } : x)))} className="w-16 rounded border border-slate-200 bg-white px-2 py-1 font-mono" />
                       </label>
                     </>
                   )}
@@ -496,7 +498,7 @@ export default function WorkEnergyPage() {
       {!result.ok && (
         <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{result.error}</span>
+          <span><MathText>{result.error}</MathText></span>
         </div>
       )}
 
@@ -516,7 +518,7 @@ export default function WorkEnergyPage() {
                 const pct = Math.min(100, (Math.abs(r.work) / maxAbs) * 100);
                 return (
                   <div key={r.item.id} className="grid grid-cols-[140px_1fr_80px] items-center gap-3 text-xs">
-                    <span className="truncate font-semibold text-slate-700">{r.item.name}</span>
+                    <span className="truncate font-semibold text-slate-700"><MathText>{r.item.name}</MathText></span>
                     <div className="h-4 overflow-hidden rounded bg-slate-100">
                       <div
                         className={`h-full rounded ${r.work >= 0 ? 'bg-emerald-600' : 'bg-rose-600'}`}
@@ -542,18 +544,18 @@ export default function WorkEnergyPage() {
           </MetricGrid>
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
             <table className="w-full min-w-[460px] text-left text-xs">
-              <thead className="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+              <thead className="border-b border-slate-200 text-[11px] font-bold text-slate-500">
                 <tr>
                   <th className="py-1.5 pr-2">Тело</th>
-                  <th className="py-1.5 pr-2 text-right">mv_C²/2 (Дж)</th>
-                  <th className="py-1.5 pr-2 text-right">J_Cω²/2 (Дж)</th>
+                  <th className="py-1.5 pr-2 text-right"><MathText>mv_C²/2 (Дж)</MathText></th>
+                  <th className="py-1.5 pr-2 text-right"><MathText>J_Cω²/2 (Дж)</MathText></th>
                   <th className="py-1.5 text-right">T (Дж)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-mono">
                 {result.rows.map((r) => (
                   <tr key={r.item.id}>
-                    <td className="py-1.5 pr-2 font-sans font-semibold text-slate-700">{r.item.name}</td>
+                    <td className="py-1.5 pr-2 font-sans font-semibold text-slate-700"><MathText>{r.item.name}</MathText></td>
                     <td className="py-1.5 pr-2 text-right">{fmtNum(r.tTransl, 3)}</td>
                     <td className="py-1.5 pr-2 text-right">{fmtNum(r.tRot, 3)}</td>
                     <td className="py-1.5 text-right font-bold text-amber-900">{fmtNum(r.tTotal, 3)}</td>

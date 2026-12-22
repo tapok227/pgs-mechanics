@@ -19,6 +19,8 @@ import {
   solveRigidBodyBasic,
 } from '@/core/kinematics/rigidBodyBasic';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'rigid-body-basic')!;
 const sectionMeta = getSectionMeta('kinematics');
@@ -91,9 +93,9 @@ export default function RigidBodyBasicPage() {
                 ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
-          >
+          ><MathText>
             {tab.label}
-          </button>
+          </MathText></button>
         ))}
       </div>
 
@@ -144,7 +146,7 @@ export default function RigidBodyBasicPage() {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <div>
             <div className="font-bold">Проверьте формулу</div>
-            <div className="mt-0.5">{result.error}</div>
+            <div className="mt-0.5"><MathText>{result.error}</MathText></div>
           </div>
         </div>
       )}
@@ -166,7 +168,7 @@ export default function RigidBodyBasicPage() {
               </label>
               <label className="block">
                 <span className="font-semibold text-slate-600">Расстояние от оси R (м)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="0.05"
                   min="0"
@@ -179,7 +181,7 @@ export default function RigidBodyBasicPage() {
           ) : (
             <div className="space-y-3 text-xs">
               <label className="block">
-                <span className="font-semibold text-slate-600">x_A(t) = (м)</span>
+                <span className="font-semibold text-slate-600"><MathText>x_A(t) = (м)</MathText></span>
                 <input
                   type="text"
                   value={state.xExpr}
@@ -188,7 +190,7 @@ export default function RigidBodyBasicPage() {
                 />
               </label>
               <label className="block">
-                <span className="font-semibold text-slate-600">y_A(t) = (м)</span>
+                <span className="font-semibold text-slate-600"><MathText>y_A(t) = (м)</MathText></span>
                 <input
                   type="text"
                   value={state.yExpr}
@@ -199,7 +201,7 @@ export default function RigidBodyBasicPage() {
               <div className="grid grid-cols-2 gap-2">
                 <label>
                   <span className="text-slate-500">Δx (A→B), м</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="0.5"
                     value={state.dx}
@@ -209,7 +211,7 @@ export default function RigidBodyBasicPage() {
                 </label>
                 <label>
                   <span className="text-slate-500">Δy (A→B), м</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="0.5"
                     value={state.dy}
@@ -237,8 +239,8 @@ export default function RigidBodyBasicPage() {
             />
             <div className="grid grid-cols-3 gap-2">
               <label>
-                <span className="text-slate-500">t_min</span>
-                <input
+                <span className="text-slate-500"><MathText>t_min</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.tMin}
@@ -248,7 +250,7 @@ export default function RigidBodyBasicPage() {
               </label>
               <label>
                 <span className="text-slate-500">t (с)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="0.1"
                   value={state.t}
@@ -257,8 +259,8 @@ export default function RigidBodyBasicPage() {
                 />
               </label>
               <label>
-                <span className="text-slate-500">t_max</span>
-                <input
+                <span className="text-slate-500"><MathText>t_max</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.tMax}
@@ -279,8 +281,8 @@ export default function RigidBodyBasicPage() {
                 legend={
                   <>
                     <span className="font-semibold text-[#1D4ED8]">● ω / v</span>
-                    <span className="font-semibold text-[#B45309]">● ε / a_τ</span>
-                    <span className="font-semibold text-[#065F46]">● a_n</span>
+                    <span className="font-semibold text-[#B45309]"><MathText>● ε / a_τ</MathText></span>
+                    <span className="font-semibold text-[#065F46]"><MathText>● a_n</MathText></span>
                     <span className="font-semibold text-[#BE123C]">● a</span>
                   </>
                 }
@@ -391,8 +393,8 @@ export default function RigidBodyBasicPage() {
               subtitle="Траектории точек A и B конгруэнтны, векторы v_A = v_B и a_A = a_B равны в любой момент времени"
               legend={
                 <>
-                  <span className="font-semibold text-[#1D4ED8]">● v_A = v_B</span>
-                  <span className="font-semibold text-[#BE123C]">● a_A = a_B</span>
+                  <span className="font-semibold text-[#1D4ED8]"><MathText>● v_A = v_B</MathText></span>
+                  <span className="font-semibold text-[#BE123C]"><MathText>● a_A = a_B</MathText></span>
                 </>
               }
             >

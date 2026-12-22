@@ -19,6 +19,8 @@ import {
   solveHarmonicOscillations,
 } from '@/core/dynamics/harmonicOscillations';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText, SvgMathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'harmonic-oscillations')!;
 const sectionMeta = getSectionMeta('dynamics');
@@ -108,15 +110,15 @@ export default function HarmonicOscillationsPage() {
                 ? 'bg-[#B45309] text-white'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
-          >
+          ><MathText>
             Вертикальный подвес (λ_ст = mg/c)
-          </button>
+          </MathText></button>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <label className="space-y-1 text-xs">
             <span className="font-bold text-slate-700">Масса m (кг)</span>
-            <input
+            <NumberInput
               type="number"
               step="0.5"
               min="0.05"
@@ -127,7 +129,7 @@ export default function HarmonicOscillationsPage() {
           </label>
           <label className="space-y-1 text-xs">
             <span className="font-bold text-slate-700">Жёсткость c (Н/м)</span>
-            <input
+            <NumberInput
               type="number"
               step="5"
               min="0.1"
@@ -138,7 +140,7 @@ export default function HarmonicOscillationsPage() {
           </label>
           <label className="space-y-1 text-xs">
             <span className="font-bold text-slate-700">Нач. смещение x₀ (м)</span>
-            <input
+            <NumberInput
               type="number"
               step="0.01"
               value={state.x0}
@@ -148,7 +150,7 @@ export default function HarmonicOscillationsPage() {
           </label>
           <label className="space-y-1 text-xs">
             <span className="font-bold text-slate-700">Нач. скорость v₀ (м/с)</span>
-            <input
+            <NumberInput
               type="number"
               step="0.1"
               value={state.v0}
@@ -158,7 +160,7 @@ export default function HarmonicOscillationsPage() {
           </label>
           <label className="space-y-1 text-xs">
             <span className="font-bold text-slate-700">Периодов на графике</span>
-            <input
+            <NumberInput
               type="number"
               step="0.5"
               min="1"
@@ -170,7 +172,7 @@ export default function HarmonicOscillationsPage() {
           </label>
           <label className="space-y-1 text-xs">
             <span className="font-bold text-slate-700">Момент t (с)</span>
-            <input
+            <NumberInput
               type="number"
               step="0.05"
               min="0"
@@ -203,7 +205,7 @@ export default function HarmonicOscillationsPage() {
       {!result.ok && (
         <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{result.error}</span>
+          <span><MathText>{result.error}</MathText></span>
         </div>
       )}
 
@@ -224,7 +226,7 @@ export default function HarmonicOscillationsPage() {
               legend={
                 <>
                   <span className="font-bold text-[#1D4ED8]">— v</span>
-                  <span className="font-bold text-[#BE123C]">— F_упр = −cx</span>
+                  <span className="font-bold text-[#BE123C]"><MathText>— F_упр = −cx</MathText></span>
                 </>
               }
             >
@@ -292,9 +294,9 @@ export default function HarmonicOscillationsPage() {
                   ))}
                   {/* Ось равновесия O */}
                   <line x1={150} y1={140} x2={410} y2={140} stroke="#94A3B8" strokeWidth="1.4" strokeDasharray="4 3" />
-                  <text x={144} y={140} fontSize="11" fontWeight="700" fill="#475569" textAnchor="end" dominantBaseline="central">
+                  <text x={144} y={140} fontSize="11" fontWeight="700" fill="#475569" textAnchor="end" dominantBaseline="central"><SvgMathText>
                     O (λ_ст={fmtNum(result.lambdaSt, 3)}м)
-                  </text>
+                  </SvgMathText></text>
                   {(() => {
                     const normX = result.A > 1e-9 ? result.xAtT / result.A : 0;
                     const blockCy = 140 + normX * 52;
@@ -346,7 +348,7 @@ export default function HarmonicOscillationsPage() {
                     />
                   </div>
                   <div className="mt-1 flex justify-between text-[11px] text-slate-600">
-                    <span>E_k: {fmtNum(result.kineticE, 3)} Дж</span>
+                    <span><MathText>E_k: {fmtNum(result.kineticE, 3)} Дж</MathText></span>
                     <span>Π: {fmtNum(result.potentialE, 3)} Дж</span>
                   </div>
                 </div>

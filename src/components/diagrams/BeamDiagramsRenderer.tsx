@@ -13,6 +13,7 @@ import {
   computeSignBadgePositions,
 } from './svgMathUtils';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { MathText, SvgMathText } from '@/components/ui/MathText';
 
 interface BeamDiagramsRendererProps {
   input: BeamProblemInput;
@@ -228,7 +229,7 @@ export const BeamDiagramsRenderer: React.FC<BeamDiagramsRendererProps> = ({
         <g id="beam-schematic-layer">
           <text
             x={22}
-            y={ySchematic - 48}
+            y={ySchematic - 100}
             fill={PGS_PALETTE.graphite}
             fontSize="13"
             fontWeight="bold"
@@ -541,12 +542,12 @@ const DiagramTrack: React.FC<DiagramTrackProps> = ({
           fontSize="14"
           fontWeight="bold"
         >
-          {title}
+          <SvgMathText>{title}</SvgMathText>
         </text>
       )}
       {showTitle && subtitle && (
         <text x={22} y={baseY + 12} fill={PGS_PALETTE.chalkGreen} fontSize="9.5">
-          ({subtitle})
+          <SvgMathText>({subtitle})</SvgMathText>
         </text>
       )}
 
@@ -775,9 +776,9 @@ const SupportSymbol: React.FC<{
           fontSize="11.5"
           fontWeight="bold"
           fill={PGS_PALETTE.graphite}
-        >
+        ><SvgMathText>
           {support.label}
-        </text>
+        </SvgMathText></text>
       </g>
     );
   }
@@ -812,9 +813,9 @@ const SupportSymbol: React.FC<{
           fontSize="12"
           fontWeight="bold"
           fill={PGS_PALETTE.graphite}
-        >
+        ><SvgMathText>
           {support.label}
-        </text>
+        </SvgMathText></text>
       </g>
     );
   }
@@ -906,9 +907,9 @@ const SupportSymbol: React.FC<{
         fontSize="12"
         fontWeight="bold"
         fill={PGS_PALETTE.graphite}
-      >
+      ><SvgMathText>
         {support.label}
-      </text>
+      </SvgMathText></text>
     </g>
   );
 };
@@ -950,9 +951,9 @@ const LoadSymbol: React.FC<{
           fontSize="12"
           fontWeight="bold"
           fill={PGS_PALETTE.loadRuby}
-        >
+        ><SvgMathText>
           {load.label}={load.magnitude}кН
-        </text>
+        </SvgMathText></text>
       </g>
     );
   }
@@ -988,9 +989,9 @@ const LoadSymbol: React.FC<{
           fontSize="11.5"
           fontWeight="bold"
           fill={PGS_PALETTE.loadRuby}
-        >
+        ><SvgMathText>
           {load.label}={load.magnitude}кН·м
-        </text>
+        </SvgMathText></text>
       </g>
     );
   }
@@ -1050,9 +1051,9 @@ const LoadSymbol: React.FC<{
         fontSize="11.5"
         fontWeight="bold"
         fill={PGS_PALETTE.loadRuby}
-      >
+      ><SvgMathText>
         {load.label}={Math.max(Math.abs(load.qStart), Math.abs(load.qEnd))}кН/м
-      </text>
+      </SvgMathText></text>
     </g>
   );
 };
@@ -1085,9 +1086,9 @@ const ReactionVectorsSymbol: React.FC<{
             fontSize="11"
             fontWeight="bold"
             fill={PGS_PALETTE.reactionBlue}
-          >
+          ><SvgMathText>
             R_{reaction.supportLabel}y={Number(reaction.Ry_kN.toFixed(2))}кН
-          </text>
+          </SvgMathText></text>
         </g>
       )}
       {Math.abs(reaction.Rx_kN) > 1e-3 && (
@@ -1108,9 +1109,9 @@ const ReactionVectorsSymbol: React.FC<{
             fontSize="10.5"
             fontWeight="bold"
             fill={PGS_PALETTE.reactionBlue}
-          >
+          ><SvgMathText>
             R_{reaction.supportLabel}x={Number(reaction.Rx_kN.toFixed(2))}
-          </text>
+          </SvgMathText></text>
         </g>
       )}
     </g>
@@ -1295,7 +1296,7 @@ const MobileBeamDiagrams: React.FC<MobileBeamDiagramsProps> = ({
                     : 'bg-gray-100 text-gray-700 active:bg-gray-200'
                 }`}
               >
-                <span>{t.label}</span>
+                <span><MathText>{t.label}</MathText></span>
                 <span
                   className={`font-mono text-[10px] font-semibold ${
                     isActive ? 'text-white/85' : 'text-gray-500'
@@ -1338,7 +1339,7 @@ const MobileBeamDiagrams: React.FC<MobileBeamDiagramsProps> = ({
                     activeTab === tile.id ? `ring-2 ${tile.ring}` : ''
                   }`}
                 >
-                  <div className="text-[11px] font-bold opacity-75">{tile.name}</div>
+                  <div className="text-[11px] font-bold opacity-75"><MathText>{tile.name}</MathText></div>
                   <div className="font-mono text-base font-extrabold leading-tight">
                     {fmt(tile.value)}
                   </div>
@@ -1541,9 +1542,9 @@ const MobileBeamDiagrams: React.FC<MobileBeamDiagramsProps> = ({
                   ? 'border-gray-300 bg-gray-50 text-[#1F2937] active:bg-gray-200'
                   : 'border-[#065F46]/40 bg-emerald-50 text-[#065F46] active:bg-emerald-100'
               }`}
-            >
+            ><MathText>
               {s.label}
-            </button>
+            </MathText></button>
           ))}
         </div>
         {jumpTargets.length > 0 && (
@@ -1558,9 +1559,9 @@ const MobileBeamDiagrams: React.FC<MobileBeamDiagramsProps> = ({
                     ? 'border-[#065F46]/50 bg-[#065F46]/10 text-[#065F46]'
                     : 'border-gray-300 bg-gray-50 text-gray-700'
                 }`}
-              >
+              ><MathText>
                 → {t.label}
-              </button>
+              </MathText></button>
             ))}
           </div>
         )}

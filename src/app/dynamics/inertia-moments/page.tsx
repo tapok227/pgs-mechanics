@@ -22,6 +22,8 @@ import {
   solveInertiaMoments,
 } from '@/core/dynamics/inertiaMoments';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText, plainMath } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'inertia-moments')!;
 const sectionMeta = getSectionMeta('dynamics');
@@ -117,8 +119,8 @@ export default function InertiaMomentsPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-wrap items-end gap-3">
             <label className="space-y-1 text-xs">
-              <span className="font-bold text-slate-700">Ось z: коорд. x_O (м)</span>
-              <input
+              <span className="font-bold text-slate-700"><MathText>Ось z: коорд. x_O (м)</MathText></span>
+              <NumberInput
                 type="number"
                 step="0.1"
                 value={state.axisX}
@@ -130,8 +132,8 @@ export default function InertiaMomentsPage() {
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="font-bold text-slate-700">Ось z: коорд. y_O (м)</span>
-              <input
+              <span className="font-bold text-slate-700"><MathText>Ось z: коорд. y_O (м)</MathText></span>
+              <NumberInput
                 type="number"
                 step="0.1"
                 value={state.axisY}
@@ -156,12 +158,12 @@ export default function InertiaMomentsPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-slate-200 text-[11px] font-bold text-slate-500">
                 <th className="py-2 pr-2">Название</th>
                 <th className="py-2 pr-2">Тип тела</th>
                 <th className="py-2 pr-2">m (кг)</th>
-                <th className="py-2 pr-2">x_C (м)</th>
-                <th className="py-2 pr-2">y_C (м)</th>
+                <th className="py-2 pr-2"><MathText>x_C (м)</MathText></th>
+                <th className="py-2 pr-2"><MathText>y_C (м)</MathText></th>
                 <th className="py-2 pr-2">Размеры (м / °)</th>
                 <th className="py-2 text-right">Удал.</th>
               </tr>
@@ -187,13 +189,13 @@ export default function InertiaMomentsPage() {
                       >
                         {BODY_TYPES.map((t) => (
                           <option key={t.kind} value={t.kind}>
-                            {t.label}
+                            {plainMath(t.label)}
                           </option>
                         ))}
                       </select>
                     </td>
                     <td className="py-2 pr-2">
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.5"
                         value={b.m}
@@ -202,7 +204,7 @@ export default function InertiaMomentsPage() {
                       />
                     </td>
                     <td className="py-2 pr-2">
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.05"
                         value={b.x}
@@ -211,7 +213,7 @@ export default function InertiaMomentsPage() {
                       />
                     </td>
                     <td className="py-2 pr-2">
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.05"
                         value={b.y}
@@ -224,7 +226,7 @@ export default function InertiaMomentsPage() {
                         {meta.needsR && (
                           <label className="flex items-center gap-1">
                             <span className="text-[10px] font-bold text-slate-500">R</span>
-                            <input
+                            <NumberInput
                               type="number"
                               step="0.05"
                               min="0"
@@ -237,7 +239,7 @@ export default function InertiaMomentsPage() {
                         {meta.needsInnerR && (
                           <label className="flex items-center gap-1">
                             <span className="text-[10px] font-bold text-slate-500">r</span>
-                            <input
+                            <NumberInput
                               type="number"
                               step="0.05"
                               min="0"
@@ -250,7 +252,7 @@ export default function InertiaMomentsPage() {
                         {meta.needsL && (
                           <label className="flex items-center gap-1">
                             <span className="text-[10px] font-bold text-slate-500">{b.kind === 'plate' ? 'a' : 'l'}</span>
-                            <input
+                            <NumberInput
                               type="number"
                               step="0.05"
                               min="0"
@@ -263,7 +265,7 @@ export default function InertiaMomentsPage() {
                         {meta.needsB && (
                           <label className="flex items-center gap-1">
                             <span className="text-[10px] font-bold text-slate-500">b</span>
-                            <input
+                            <NumberInput
                               type="number"
                               step="0.05"
                               min="0"
@@ -276,7 +278,7 @@ export default function InertiaMomentsPage() {
                         {meta.needsAngle && (
                           <label className="flex items-center gap-1">
                             <span className="text-[10px] font-bold text-slate-500">α°</span>
-                            <input
+                            <NumberInput
                               type="number"
                               step="5"
                               value={b.angleDeg}
@@ -312,7 +314,7 @@ export default function InertiaMomentsPage() {
       {!result.ok && (
         <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{result.error}</span>
+          <span><MathText>{result.error}</MathText></span>
         </div>
       )}
 
@@ -331,9 +333,9 @@ export default function InertiaMomentsPage() {
               subtitle="Показаны контуры тел, ось O, центр масс C и окружность радиуса инерции ρ_z"
               legend={
                 <>
-                  <span className="font-bold text-[#B45309]">— ρ_z</span>
+                  <span className="font-bold text-[#B45309]"><MathText>— ρ_z</MathText></span>
                   <span className="font-bold text-[#BE123C]">● Центр масс C</span>
-                  <span className="font-bold text-[#0F172A]">⊕ Ось z_O</span>
+                  <span className="font-bold text-[#0F172A]"><MathText>⊕ Ось z_O</MathText></span>
                 </>
               }
             >
@@ -416,18 +418,18 @@ export default function InertiaMomentsPage() {
                 <div className="overflow-x-auto p-3">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
+                      <tr className="border-b border-slate-200 text-[10px] font-bold text-slate-500">
                         <th className="py-1.5 pr-2">Тело</th>
-                        <th className="py-1.5 pr-2 text-right">J_zC</th>
+                        <th className="py-1.5 pr-2 text-right"><MathText>J_zC</MathText></th>
                         <th className="py-1.5 pr-2 text-right">d (м)</th>
                         <th className="py-1.5 pr-2 text-right">m·d²</th>
-                        <th className="py-1.5 text-right">J_z</th>
+                        <th className="py-1.5 text-right"><MathText>J_z</MathText></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 font-mono">
                       {result.rows.map((r) => (
                         <tr key={r.item.id}>
-                          <td className="py-1.5 pr-2 font-sans font-semibold text-slate-700">{r.item.name}</td>
+                          <td className="py-1.5 pr-2 font-sans font-semibold text-slate-700"><MathText>{r.item.name}</MathText></td>
                           <td className="py-1.5 pr-2 text-right">{fmtNum(r.jSelf, 4)}</td>
                           <td className="py-1.5 pr-2 text-right">{fmtNum(r.d, 3)}</td>
                           <td className="py-1.5 pr-2 text-right">{fmtNum(r.md2, 4)}</td>

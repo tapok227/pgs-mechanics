@@ -1,4 +1,4 @@
-import { degToRad, fmtNum } from '@/core/math';
+import { degToRad, fmtNum, texText } from '@/core/math';
 import { DynamicsStep } from './dynamicsMainTasks';
 
 export type BodyKind =
@@ -253,7 +253,7 @@ export function solveInertiaMoments(state: InertiaState): InertiaResult | Inerti
       explanation: 'Для каждого тела находим собственный момент J_{zC,i} и добавляем переносную составляющую m_i·d_i², где d_i — расстояние до оси O.',
       formulas: rows.slice(0, 8).map(
         (r) =>
-          `\\text{${r.item.name.replace(/[_{}]/g, ' ')}}: J_i = ${fmtNum(r.jSelf, 4)} + (${fmtNum(r.item.m, 3)})\\cdot(${fmtNum(r.d, 3)})^2 = ${fmtNum(r.jAxis, 4)}\\;\\text{кг}\\cdot\\text{м}^2`
+          `${texText(r.item.name)}: J_i = ${fmtNum(r.jSelf, 4)} + (${fmtNum(r.item.m, 3)})\\cdot(${fmtNum(r.d, 3)})^2 = ${fmtNum(r.jAxis, 4)}\\;\\text{кг}\\cdot\\text{м}^2`
       ),
       result: `Суммарный момент инерции J_z = ${fmtNum(jTotalAxis, 5)} кг·м²`,
     },

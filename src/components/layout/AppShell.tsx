@@ -87,7 +87,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Верхняя навигация */}
       <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur print:hidden">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-3 md:h-16 md:px-6">
-          <Link href="/" className="flex min-w-0 items-center gap-2.5">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 lg:shrink-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#065F46] text-white shadow-xs md:h-9 md:w-9">
               <Compass className="h-4 w-4 md:h-5 md:w-5" />
             </div>
@@ -95,7 +95,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <div className="truncate text-sm font-extrabold tracking-tight text-slate-900 md:text-[15px]">
                 ИнжМех <span className="text-[#065F46]">• ПГС</span>
               </div>
-              <div className="hidden truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:block">
+              <div className="hidden truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:block lg:hidden xl:block">
                 Решебник и справочник теории
               </div>
             </div>
@@ -133,7 +133,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-800 md:px-3"
           >
             <Search className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Поиск тем и задач</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">Поиск тем и задач</span>
             <kbd className="hidden rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 md:inline-block">
               Ctrl+K
             </kbd>

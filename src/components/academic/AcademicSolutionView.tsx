@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
+import { useFitFormula } from '@/components/ui/useFitFormula';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { BeamProblemInput, BeamSolverOutput } from '../../types/mechanics';
@@ -8,6 +9,7 @@ import {
 } from '../../core/academic/solutionGenerator';
 import { SectionCutFBD } from '../diagrams/SectionCutFBD';
 import { CheckCircle2, AlertTriangle, Printer, BookOpen } from 'lucide-react';
+import { MathText } from '@/components/ui/MathText';
 
 interface AcademicSolutionViewProps {
   input: BeamProblemInput;
@@ -33,14 +35,20 @@ export const KatexBlock: React.FC<{ math: string; inline?: boolean }> = ({
     }
   }, [math, inline]);
 
+  // один и тот же объект, чтобы React не затирал подогнанную формулу при перерисовке
+  const inner = useMemo(() => ({ __html: html }), [html]);
+  const ref = useRef<HTMLSpanElement>(null);
+  useFitFormula(ref, math, html, inline);
+
   return (
     <span
+      ref={ref}
       className={
         inline
-          ? 'inline-block max-w-full overflow-x-auto align-middle'
+          ? '-my-1 inline-block max-w-full overflow-x-auto overflow-y-hidden px-0.5 py-1 align-middle'
           : 'my-1.5 block max-w-full overflow-x-auto py-1'
       }
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={inner}
     />
   );
 };
@@ -75,10 +83,10 @@ export const AcademicSolutionView: React.FC<AcademicSolutionViewProps> = ({
             <BookOpen className="h-4 w-4 shrink-0" />
             <span>Кафедра ПГС • Строительная механика и сопротивление материалов</span>
           </div>
-          <h2 className="mt-1 text-base font-bold tracking-tight text-[#1F2937] md:text-xl">
+          <h2 className="mt-1 text-base font-bold tracking-tight text-[#1F2937] md:text-xl"><MathText>
             {doc.title}
-          </h2>
-          <p className="text-xs text-gray-600 md:text-sm">{doc.subtitle}</p>
+          </MathText></h2>
+          <p className="text-xs text-gray-600 md:text-sm"><MathText>{doc.subtitle}</MathText></p>
         </div>
 
         <button
@@ -96,7 +104,7 @@ export const AcademicSolutionView: React.FC<AcademicSolutionViewProps> = ({
         <h3 className="mb-2 border-l-4 border-[#1F2937] pl-3 text-sm font-bold uppercase tracking-wide text-[#1F2937] md:text-base">
           I. Преобразование в расчетную схему (FBD)
         </h3>
-        <p className="mb-3 text-xs text-gray-700 md:text-sm">{doc.fbdSection.description}</p>
+        <p className="mb-3 text-xs text-gray-700 md:text-sm"><MathText>{doc.fbdSection.description}</MathText></p>
         <div className="space-y-2.5 rounded-md border border-gray-200 bg-[#F8F9FA] p-2.5 md:p-4">
           {doc.fbdSection.steps.map((step, idx) => (
             <FormulaStepItem key={idx} step={step} />
@@ -153,6 +161,7 @@ export const AcademicSolutionView: React.FC<AcademicSolutionViewProps> = ({
                 <SectionCutFBD
                   segment={block.segmentData}
                   reactionsLeft={reactionsLeft}
+                  loads={input.loads}
                 />
 
                 {/* Пошаговые формулы Q(x_i), M(x_i) и экстремумы */}
@@ -176,8 +185,12 @@ export const AcademicSolutionView: React.FC<AcademicSolutionViewProps> = ({
           {doc.strengthSection.steps.map((step, idx) => (
             <FormulaStepItem key={idx} step={step} />
           ))}
-          <div className="mt-3 border-t border-gray-300 pt-2.5 text-sm font-semibold text-[#065F46]">
-            Итоговый вывод: {doc.strengthSection.conclusionText}
+          <div
+ className={`mt-3 border-t border-gray-300 pt-2.5 text-sm font-semibold ${
+ doc.strengthSection.isStrengthOk ? 'text-[#065F46]' : 'text-red-700'
+ }`}
+ >
+            Итоговый вывод: <MathText>{doc.strengthSection.conclusionText}</MathText>
           </div>
         </div>
       </section>
@@ -187,12 +200,12 @@ export const AcademicSolutionView: React.FC<AcademicSolutionViewProps> = ({
 
 const FormulaStepItem: React.FC<{ step: AcademicFormulaStep }> = ({ step }) => (
   <div className="text-sm">
-    {step.label && <div className="font-medium text-gray-800">{step.label}</div>}
+    {step.label && <div className="font-medium text-gray-800"><MathText>{step.label}</MathText></div>}
     <div className="pl-2">
       <KatexBlock math={step.katex} />
     </div>
     {step.note && (
-      <div className="mt-0.5 text-xs font-medium text-[#065F46]">{step.note}</div>
+      <div className="mt-0.5 text-xs font-medium text-[#065F46]"><MathText>{step.note}</MathText></div>
     )}
   </div>
 );

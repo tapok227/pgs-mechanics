@@ -11,6 +11,7 @@ import {
 } from '../solver/rodAndShaftSolver';
 import { FrameProblemInput, FrameSolverOutput } from '../../types/frame';
 import { GOST_8239_IBEAMS } from '../solver/beamSolver';
+import { texSym } from '../math/katexFormat';
 
 // ============================================================================
 // СТРУКТУРА АКАДЕМИЧЕСКОГО ДОКУМЕНТА (РАСЧЕТНО-ПОЯСНИТЕЛЬНОЙ ЗАПИСКИ)
@@ -48,6 +49,7 @@ export interface AcademicSolutionDocument {
   };
   strengthSection: {
     steps: AcademicFormulaStep[];
+    isStrengthOk: boolean;
     conclusionText: string;
   };
 }
@@ -99,14 +101,14 @@ export function generateBeamAcademicSolution(
         fbdSteps.push({
           label: `Раскладываем сосредоточенную силу ${load.label} = ${load.magnitude} кН (при x = ${load.x} м, угол α = ${load.angleDeg}°) на координатные оси Ox и Oy:`,
           katex: `\\begin{aligned}
-            ${load.label}_x &= ${load.label} \\cdot \\cos(${load.angleDeg}^\\circ) = ${load.magnitude} \\cdot ${fmtNum(Math.cos(rad), 4)} = ${fmtNum(Fx)}\\text{ кН}; \\\\
-            ${load.label}_y &= ${load.label} \\cdot \\sin(${load.angleDeg}^\\circ) = ${load.magnitude} \\cdot ${fmtNum(Math.sin(rad), 4)} = ${fmtNum(Fy)}\\text{ кН}.
+            ${texSym(load.label, 'x')} &= ${texSym(load.label)} \\cdot \\cos(${load.angleDeg}^\\circ) = ${load.magnitude} \\cdot ${fmtNum(Math.cos(rad), 4)} = ${fmtNum(Fx)}\\text{ кН}; \\\\
+            ${texSym(load.label, 'y')} &= ${texSym(load.label)} \\cdot \\sin(${load.angleDeg}^\\circ) = ${load.magnitude} \\cdot ${fmtNum(Math.sin(rad), 4)} = ${fmtNum(Fy)}\\text{ кН}.
           \\end{aligned}`,
         });
       } else {
         fbdSteps.push({
           label: `Сосредоточенная сила ${load.label} в сечении x = ${load.x} м:`,
-          katex: `${load.label}_x = ${fmtNum(Fx)}\\text{ кН}, \\quad ${load.label}_y = ${fmtNum(Fy)}\\text{ кН}.`,
+          katex: `${texSym(load.label, 'x')} = ${fmtNum(Fx)}\\text{ кН}, \\quad ${texSym(load.label, 'y')} = ${fmtNum(Fy)}\\text{ кН}.`,
         });
       }
     } else if (load.kind === 'distributed') {
@@ -117,7 +119,7 @@ export function generateBeamAcademicSolution(
         const x_c = load.xStart + L_q / 2;
         fbdSteps.push({
           label: `Заменяем равномерно распределенную нагрузку ${load.label} = ${load.qStart} кН/м на участке [${load.xStart}; ${load.xEnd}] м (длиной l = ${L_q} м) сосредоточенной равнодействующей силой Q_${load.label}, приложенной в середине участка:`,
-          katex: `Q_{${load.label}} = q \\cdot l = ${load.qStart} \\cdot ${L_q} = ${fmtNum(Q_val)}\\text{ кН}, \\quad x_C = ${load.xStart} + \\frac{${L_q}}{2} = ${fmtNum(x_c)}\\text{ м}.`,
+          katex: `Q_{${texSym(load.label)}} = q \\cdot l = ${load.qStart} \\cdot ${L_q} = ${fmtNum(Q_val)}\\text{ кН}, \\quad x_C = ${load.xStart} + \\frac{${L_q}}{2} = ${fmtNum(x_c)}\\text{ м}.`,
         });
       } else if (Math.abs(load.qStart) < 1e-5 || Math.abs(load.qEnd) < 1e-5) {
         // Треугольная нагрузка
@@ -129,7 +131,7 @@ export function generateBeamAcademicSolution(
           : load.xStart + (1 / 3) * L_q;
         fbdSteps.push({
           label: `Заменяем линейно распределенную (треугольную) нагрузку ${load.label} на участке [${load.xStart}; ${load.xEnd}] м равнодействующей силой Q_${load.label} на расстоянии 1/3 длины участка от максимальной ординаты q_max:`,
-          katex: `Q_{${load.label}} = \\frac{1}{2} q_{\\max} \\cdot l = \\frac{1}{2} \\cdot ${q_max} \\cdot ${L_q} = ${fmtNum(Q_val)}\\text{ кН}, \\quad x_C = ${fmtNum(x_c)}\\text{ м}.`,
+          katex: `Q_{${texSym(load.label)}} = \\frac{1}{2} q_{\\max} \\cdot l = \\frac{1}{2} \\cdot ${q_max} \\cdot ${L_q} = ${fmtNum(Q_val)}\\text{ кН}, \\quad x_C = ${fmtNum(x_c)}\\text{ м}.`,
         });
       } else {
         // Трапециевидная нагрузка
@@ -139,13 +141,13 @@ export function generateBeamAcademicSolution(
           (L_q * (load.qStart + 2 * load.qEnd)) / (3 * (load.qStart + load.qEnd));
         fbdSteps.push({
           label: `Заменяем трапециевидную нагрузку ${load.label} на участке [${load.xStart}; ${load.xEnd}] м равнодействующей Q_${load.label}:`,
-          katex: `Q_{${load.label}} = \\frac{q_{\\min} + q_{\\max}}{2} \\cdot l = \\frac{${load.qStart} + ${load.qEnd}}{2} \\cdot ${L_q} = ${fmtNum(Q_val)}\\text{ кН}, \\quad x_C = ${fmtNum(x_c)}\\text{ м}.`,
+          katex: `Q_{${texSym(load.label)}} = \\frac{q_{\\min} + q_{\\max}}{2} \\cdot l = \\frac{${load.qStart} + ${load.qEnd}}{2} \\cdot ${L_q} = ${fmtNum(Q_val)}\\text{ кН}, \\quad x_C = ${fmtNum(x_c)}\\text{ м}.`,
         });
       }
     } else if (load.kind === 'point_moment') {
       fbdSteps.push({
         label: `Сосредоточенная пара сил (момент) ${load.label} в сечении x = ${load.x} м:`,
-        katex: `${load.label} = ${load.magnitude}\\text{ кН}\\cdot\\text{м} \\; (${
+        katex: `${texSym(load.label)} = ${load.magnitude}\\text{ кН}\\cdot\\text{м} \\; (${
           load.direction === 'ccw' ? '\\text{против хода часовой стрелки, } +' : '\\text{по ходу часовой стрелки, } -'
         }).`,
       });
@@ -180,7 +182,7 @@ export function generateBeamAcademicSolution(
     if (l.kind === 'point_force') {
       const Fx = l.magnitude * Math.cos((l.angleDeg * Math.PI) / 180);
       if (Math.abs(Fx) > 1e-4) {
-        symFxTerms.push(fmtSignedTerm(Fx, `${l.label}_x`, symFxTerms.length === 0));
+        symFxTerms.push(fmtSignedTerm(Fx, texSym(l.label, 'x'), symFxTerms.length === 0));
         numFxTerms.push(fmtSignedTerm(Fx, fmtNum(Math.abs(Fx)), numFxTerms.length === 0));
       }
     }
@@ -221,7 +223,7 @@ export function generateBeamAcademicSolution(
       const momentVal = Fy * arm;
       if (Math.abs(momentVal) > 1e-4) {
         symMTerms.push(
-          fmtSignedTerm(momentVal, `${l.label}_y \\cdot ${fmtNum(Math.abs(arm))}`, symMTerms.length === 0)
+          fmtSignedTerm(momentVal, `${texSym(l.label, 'y')} \\cdot ${fmtNum(Math.abs(arm))}`, symMTerms.length === 0)
         );
         numMTerms.push(
           fmtSignedTerm(
@@ -233,7 +235,7 @@ export function generateBeamAcademicSolution(
       }
     } else if (l.kind === 'point_moment') {
       const mVal = l.direction === 'ccw' ? l.magnitude : -l.magnitude;
-      symMTerms.push(fmtSignedTerm(mVal, l.label, symMTerms.length === 0));
+      symMTerms.push(fmtSignedTerm(mVal, texSym(l.label), symMTerms.length === 0));
       numMTerms.push(fmtSignedTerm(mVal, fmtNum(l.magnitude), numMTerms.length === 0));
     } else if (l.kind === 'distributed') {
       const L_q = l.xEnd - l.xStart;
@@ -246,7 +248,7 @@ export function generateBeamAcademicSolution(
       const momentVal = -Q_val * arm; // q > 0 давит вниз (Fy = -Q_val)
       if (Math.abs(momentVal) > 1e-4) {
         symMTerms.push(
-          fmtSignedTerm(momentVal, `Q_{${l.label}} \\cdot ${fmtNum(Math.abs(arm))}`, symMTerms.length === 0)
+          fmtSignedTerm(momentVal, `Q_{${texSym(l.label)}} \\cdot ${fmtNum(Math.abs(arm))}`, symMTerms.length === 0)
         );
         numMTerms.push(
           fmtSignedTerm(
@@ -280,12 +282,12 @@ export function generateBeamAcademicSolution(
     if (l.kind === 'point_force') {
       const Fy = l.magnitude * Math.sin((l.angleDeg * Math.PI) / 180);
       if (Math.abs(Fy) > 1e-4) {
-        symFyTerms.push(fmtSignedTerm(Fy, `${l.label}_y`, symFyTerms.length === 0));
+        symFyTerms.push(fmtSignedTerm(Fy, texSym(l.label, 'y'), symFyTerms.length === 0));
         numFyTerms.push(fmtSignedTerm(Fy, fmtNum(Math.abs(Fy)), numFyTerms.length === 0));
       }
     } else if (l.kind === 'distributed') {
       const Q_val = 0.5 * (l.qStart + l.qEnd) * (l.xEnd - l.xStart);
-      symFyTerms.push(fmtSignedTerm(-Q_val, `Q_{${l.label}}`, symFyTerms.length === 0));
+      symFyTerms.push(fmtSignedTerm(-Q_val, `Q_{${texSym(l.label)}}`, symFyTerms.length === 0));
       numFyTerms.push(fmtSignedTerm(-Q_val, fmtNum(Math.abs(Q_val)), numFyTerms.length === 0));
     }
   });
@@ -418,7 +420,7 @@ export function generateBeamAcademicSolution(
       steps.push({
         label: `На участке №${idx} поперечная сила меняет знак. Находим координату экстремума изгибающего момента из теоремы Журавского:`,
         katex: `\\begin{aligned}
-          & \\frac{dM(${varName})}{d${varName}} = Q(${varName}) = 0 \\implies ${varName}_0 = ${fmtNum(
+          & \\frac{dM(${varName})}{d${varName}} = Q(${varName}) = 0 \\implies x_{${idx},0} = ${fmtNum(
             ext.xLocal,
             3
           )}\\text{ м} \\; (x_{\\text{глоб}} = ${fmtNum(ext.xGlobal, 3)}\\text{ м}); \\\\
@@ -442,6 +444,7 @@ export function generateBeamAcademicSolution(
 
   // 4. Расчет на прочность и подбор сечения по ГОСТ 8239-89
   const sd = output.sectionDesign;
+  const isIBeamOk = sd.selectedIBeam.actualStress_MPa <= input.allowableStress_MPa;
   const strengthSteps: AcademicFormulaStep[] = [
     {
       label: 'По эпюре изгибающих моментов определяем опасное сечение балки:',
@@ -468,10 +471,14 @@ export function generateBeamAcademicSolution(
         sd.M_max_abs_kNm
       )} \\cdot 10^3}{${sd.selectedIBeam.Wz_cm3}} = \\mathbf{${fmtNum(
         sd.selectedIBeam.actualStress_MPa
-      )}\\text{ МПа}} \\le [\\sigma] = ${input.allowableStress_MPa}\\text{ МПа}.`,
-      note: `Недогруз сечения составляет ${fmtNum(
-        sd.selectedIBeam.overstressPercent
-      )}% (коэффициент использования сечения ${fmtNum(sd.selectedIBeam.utilizationPercent)}%).`,
+      )}\\text{ МПа}} ${isIBeamOk ? '\\le' : '>'} [\\sigma] = ${input.allowableStress_MPa}\\text{ МПа}.`,
+      note: isIBeamOk
+        ? `Недогруз сечения составляет ${fmtNum(
+            sd.selectedIBeam.overstressPercent
+          )}% (коэффициент использования сечения ${fmtNum(sd.selectedIBeam.utilizationPercent)}%).`
+        : `Условие прочности не выполняется: перегрузка ${fmtNum(
+            -sd.selectedIBeam.overstressPercent
+          )}%. Даже самый крупный двутавр сортамента (№${sd.selectedIBeam.profileNumber}) не проходит.`,
     },
     {
       label: 'Подбор эквивалентного сплошного круглого сечения диаметром d:',
@@ -505,7 +512,10 @@ export function generateBeamAcademicSolution(
     },
     strengthSection: {
       steps: strengthSteps,
-      conclusionText: `Прочность балки обеспечена при применении прокатного двутавра №${sd.selectedIBeam.profileNumber} (ГОСТ 8239-89) или круглого сплошного сечения диаметром d = ${sd.selectedCircle.diameter_mm} мм.`,
+      isStrengthOk: isIBeamOk,
+      conclusionText: isIBeamOk
+        ? `Прочность балки обеспечена при применении прокатного двутавра №${sd.selectedIBeam.profileNumber} (ГОСТ 8239-89) или круглого сплошного сечения диаметром d = ${sd.selectedCircle.diameter_mm} мм.`
+        : `Ни один прокатный двутавр сортамента не обеспечивает прочность. Требуется составное или сварное сечение, круглое сплошное диаметром d = ${sd.selectedCircle.diameter_mm} мм либо уменьшение нагрузок и пролетов.`,
     },
   };
 }
@@ -685,7 +695,7 @@ export function generateFrameAcademicSolution(
       const Fy = load.magnitude_kN * Math.sin(rad);
       fbdSteps.push({
         label: `Узловая сила ${load.label} = ${fmtNum(load.magnitude_kN)} кН в узле ${node?.label ?? '?'} (угол α = ${fmtNum(load.angleDeg, 1)}°):`,
-        katex: `${load.label}_x = ${fmtNum(load.magnitude_kN)} \\cdot \\cos(${fmtNum(load.angleDeg, 1)}^\\circ) = ${fmtNum(Fx)}\\text{ кН}, \\quad ${load.label}_y = ${fmtNum(load.magnitude_kN)} \\cdot \\sin(${fmtNum(load.angleDeg, 1)}^\\circ) = ${fmtNum(Fy)}\\text{ кН}.`,
+        katex: `${texSym(load.label, 'x')} = ${fmtNum(load.magnitude_kN)} \\cdot \\cos(${fmtNum(load.angleDeg, 1)}^\\circ) = ${fmtNum(Fx)}\\text{ кН}, \\quad ${texSym(load.label, 'y')} = ${fmtNum(load.magnitude_kN)} \\cdot \\sin(${fmtNum(load.angleDeg, 1)}^\\circ) = ${fmtNum(Fy)}\\text{ кН}.`,
       });
     } else if (load.kind === 'member_distributed') {
       const el = input.elements.find((e) => e.id === load.elementId);
@@ -710,10 +720,10 @@ export function generateFrameAcademicSolution(
       fbdSteps.push({
         label: `Распределенная нагрузка ${load.label} на стержне «${el?.label ?? '?'}» (${dirLabel}):`,
         katex: isUniform
-          ? `Q_{${load.label}} = q \\cdot L = ${fmtNum(load.qStart_kNm)} \\cdot ${fmtNum(L)} = ${fmtNum(Q_val)}\\text{ кН}, \\quad s_C = \\frac{L}{2} = ${fmtNum(sCentroid)}\\text{ м}.`
+          ? `Q_{${texSym(load.label)}} = q \\cdot L = ${fmtNum(load.qStart_kNm)} \\cdot ${fmtNum(L)} = ${fmtNum(Q_val)}\\text{ кН}, \\quad s_C = \\frac{L}{2} = ${fmtNum(sCentroid)}\\text{ м}.`
           : isTri
-          ? `Q_{${load.label}} = \\frac{1}{2} q_{\\max} \\cdot L = \\frac{1}{2} \\cdot ${fmtNum(Math.max(Math.abs(load.qStart_kNm), Math.abs(load.qEnd_kNm)))} \\cdot ${fmtNum(L)} = ${fmtNum(Math.abs(Q_val))}\\text{ кН}, \\quad s_C = ${fmtNum(sCentroid)}\\text{ м от начала стержня}.`
-          : `Q_{${load.label}} = \\frac{q_1 + q_2}{2} \\cdot L = \\frac{${fmtNum(load.qStart_kNm)} + ${fmtNum(load.qEnd_kNm)}}{2} \\cdot ${fmtNum(L)} = ${fmtNum(Q_val)}\\text{ кН}, \\quad s_C = ${fmtNum(sCentroid)}\\text{ м}.`,
+          ? `Q_{${texSym(load.label)}} = \\frac{1}{2} q_{\\max} \\cdot L = \\frac{1}{2} \\cdot ${fmtNum(Math.max(Math.abs(load.qStart_kNm), Math.abs(load.qEnd_kNm)))} \\cdot ${fmtNum(L)} = ${fmtNum(Math.abs(Q_val))}\\text{ кН}, \\quad s_C = ${fmtNum(sCentroid)}\\text{ м от начала стержня}.`
+          : `Q_{${texSym(load.label)}} = \\frac{q_1 + q_2}{2} \\cdot L = \\frac{${fmtNum(load.qStart_kNm)} + ${fmtNum(load.qEnd_kNm)}}{2} \\cdot ${fmtNum(L)} = ${fmtNum(Q_val)}\\text{ кН}, \\quad s_C = ${fmtNum(sCentroid)}\\text{ м}.`,
       });
     } else if (load.kind === 'member_point_force') {
       const el = input.elements.find((e) => e.id === load.elementId);
@@ -722,7 +732,7 @@ export function generateFrameAcademicSolution(
       const L = n1 && n2 ? Math.hypot(n2.x - n1.x, n2.y - n1.y) : 1;
       fbdSteps.push({
         label: `Поперечная сосредоточенная сила ${load.label} на стержне «${el?.label ?? '?'}»:`,
-        katex: `${load.label} = ${fmtNum(load.magnitude_kN)}\\text{ кН}, \\quad s = ${fmtNum(load.tPosition, 2)} \\cdot L = ${fmtNum(load.tPosition * L)}\\text{ м от начала стержня}.`,
+        katex: `${texSym(load.label)} = ${fmtNum(load.magnitude_kN)}\\text{ кН}, \\quad s = ${fmtNum(load.tPosition, 2)} \\cdot L = ${fmtNum(load.tPosition * L)}\\text{ м от начала стержня}.`,
       });
     } else if (load.kind === 'member_moment') {
       const el = input.elements.find((e) => e.id === load.elementId);
@@ -731,7 +741,7 @@ export function generateFrameAcademicSolution(
       const L = n1 && n2 ? Math.hypot(n2.x - n1.x, n2.y - n1.y) : 1;
       fbdSteps.push({
         label: `Сосредоточенный момент ${load.label} на стержне «${el?.label ?? '?'}»:`,
-        katex: `${load.label} = ${fmtNum(load.moment_kNm)}\\text{ кН}\\cdot\\text{м} \\; (${
+        katex: `${texSym(load.label)} = ${fmtNum(load.moment_kNm)}\\text{ кН}\\cdot\\text{м} \\; (${
           load.moment_kNm >= 0 ? '\\text{против ЧС, } +' : '\\text{по ЧС, } -'
         }), \\quad s = ${fmtNum(load.tPosition * L)}\\text{ м}.`,
       });

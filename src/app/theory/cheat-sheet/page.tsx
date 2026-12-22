@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, BookOpen, Check, Printer } from 'lucide-react';
 import { KatexFormula } from '@/components/ui/KatexFormula';
+import { MathText } from '@/components/ui/MathText';
 
 type SheetSectionId = 'statics' | 'kinematics' | 'dynamics1' | 'dynamics2';
 
@@ -492,11 +493,11 @@ export default function CheatSheetPage() {
                 <div className={`text-[10px] font-bold uppercase tracking-wider ${page.accentText}`}>
                   {page.badge}
                 </div>
-                <h2 className="text-base font-extrabold tracking-tight text-slate-900 md:text-lg print:text-[15px]">
+                <h2 className="text-base font-extrabold tracking-tight text-slate-900 md:text-lg print:text-[15px]"><MathText>
                   {page.title}
-                </h2>
+                </MathText></h2>
               </div>
-              <div className="text-[10px] font-medium text-slate-500">{page.subtitle}</div>
+              <div className="text-[10px] font-medium text-slate-500"><MathText>{page.subtitle}</MathText></div>
             </header>
 
             {/* Сетка блоков формул */}
@@ -509,9 +510,9 @@ export default function CheatSheetPage() {
                   }`}
                 >
                   <div className="mb-1.5 flex items-start justify-between gap-1.5 border-b border-slate-200/80 pb-1">
-                    <h3 className="text-[11px] font-extrabold leading-tight text-slate-900">
+                    <h3 className="text-[11px] font-extrabold leading-tight text-slate-900"><MathText>
                       {block.title}
-                    </h3>
+                    </MathText></h3>
                     {(block.theoryId || block.solverHref) && (
                       <div className="flex shrink-0 items-center gap-1 print:hidden">
                         {block.theoryId && (
@@ -531,9 +532,9 @@ export default function CheatSheetPage() {
                     {block.items.map((item, idx) => (
                       <div key={idx} className="text-slate-800">
                         {item.label && (
-                          <span className="mr-1 font-bold text-slate-900">{item.label}</span>
+                          <span className="mr-1 font-bold text-slate-900"><MathText>{item.label}</MathText></span>
                         )}
-                        {item.text && <span>{item.text}</span>}
+                        {item.text && <span><MathText>{item.text}</MathText></span>}
                         {item.math && (
                           <div className="mt-0.5 rounded border border-white/80 bg-white/80 px-1.5 py-0.5">
                             <KatexFormula math={item.math} inline={false} />

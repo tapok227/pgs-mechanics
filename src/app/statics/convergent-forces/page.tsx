@@ -25,6 +25,8 @@ import {
   solveConvergentForces,
 } from '@/core/statics/convergentForces';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'convergent-forces')!;
 const sectionMeta = getSectionMeta('statics');
@@ -237,7 +239,7 @@ export default function ConvergentForcesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                <tr className="border-b border-slate-200 text-[11px] font-bold text-slate-500">
                   <th className="py-1.5 pr-1">Имя</th>
                   {usePolar ? (
                     <>
@@ -248,7 +250,7 @@ export default function ConvergentForcesPage() {
                     <>
                       <th className="py-1.5 px-1">Pₓ</th>
                       <th className="py-1.5 px-1">Pᵧ</th>
-                      {is3D && <th className="py-1.5 px-1">P_z</th>}
+                      {is3D && <th className="py-1.5 px-1"><MathText>P_z</MathText></th>}
                     </>
                   )}
                   <th className="py-1.5 pl-1 text-right">×</th>
@@ -268,7 +270,7 @@ export default function ConvergentForcesPage() {
                     {usePolar ? (
                       <>
                         <td className="py-1.5 px-1">
-                          <input
+                          <NumberInput
                             type="number"
                             step="0.5"
                             value={f.magnitude}
@@ -279,7 +281,7 @@ export default function ConvergentForcesPage() {
                           />
                         </td>
                         <td className="py-1.5 px-1">
-                          <input
+                          <NumberInput
                             type="number"
                             step="5"
                             value={f.angleDeg}
@@ -293,7 +295,7 @@ export default function ConvergentForcesPage() {
                     ) : (
                       <>
                         <td className="py-1.5 px-1">
-                          <input
+                          <NumberInput
                             type="number"
                             step="0.5"
                             value={f.px}
@@ -304,7 +306,7 @@ export default function ConvergentForcesPage() {
                           />
                         </td>
                         <td className="py-1.5 px-1">
-                          <input
+                          <NumberInput
                             type="number"
                             step="0.5"
                             value={f.py}
@@ -316,7 +318,7 @@ export default function ConvergentForcesPage() {
                         </td>
                         {is3D && (
                           <td className="py-1.5 px-1">
-                            <input
+                            <NumberInput
                               type="number"
                               step="0.5"
                               value={f.pz}
@@ -533,19 +535,19 @@ export default function ConvergentForcesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+              <tr className="border-b border-slate-200 text-[11px] text-slate-500">
                 <th className="px-4 py-2">Сила</th>
                 <th className="px-4 py-2">Модуль, кН</th>
                 {!is3D && <th className="px-4 py-2">Угол α, °</th>}
                 <th className="px-4 py-2">Pₓ, кН</th>
                 <th className="px-4 py-2">Pᵧ, кН</th>
-                {is3D && <th className="px-4 py-2">P_z, кН</th>}
+                {is3D && <th className="px-4 py-2"><MathText>P_z, кН</MathText></th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono">
               {result.resolved.map((f) => (
                 <tr key={f.id}>
-                  <td className="px-4 py-2 font-sans font-bold text-slate-800">{f.label}</td>
+                  <td className="px-4 py-2 font-sans font-bold text-slate-800"><MathText>{f.label}</MathText></td>
                   <td className="px-4 py-2">{fmtNum(f.magnitude, 3)}</td>
                   {!is3D && <td className="px-4 py-2">{fmtNum(f.angleDeg, 2)}</td>}
                   <td className="px-4 py-2">{fmtNum(f.px, 3)}</td>

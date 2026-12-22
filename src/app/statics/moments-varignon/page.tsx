@@ -20,6 +20,8 @@ import {
   solveMomentsVarignon,
 } from '@/core/statics/momentsVarignon';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'moments-varignon')!;
 const sectionMeta = getSectionMeta('statics');
@@ -180,8 +182,8 @@ export default function MomentsVarignonPage() {
             </div>
             <div className="grid grid-cols-3 gap-2">
               <label className="text-xs">
-                <span className="text-slate-500">x_O</span>
-                <input
+                <span className="text-slate-500"><MathText>x_O</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.pole.x}
@@ -195,8 +197,8 @@ export default function MomentsVarignonPage() {
                 />
               </label>
               <label className="text-xs">
-                <span className="text-slate-500">y_O</span>
-                <input
+                <span className="text-slate-500"><MathText>y_O</MathText></span>
+                <NumberInput
                   type="number"
                   step="0.5"
                   value={state.pole.y}
@@ -211,8 +213,8 @@ export default function MomentsVarignonPage() {
               </label>
               {is3D && (
                 <label className="text-xs">
-                  <span className="text-slate-500">z_O</span>
-                  <input
+                  <span className="text-slate-500"><MathText>z_O</MathText></span>
+                  <NumberInput
                     type="number"
                     step="0.5"
                     value={state.pole.z}
@@ -250,7 +252,7 @@ export default function MomentsVarignonPage() {
                 <div className={`grid gap-1.5 text-[11px] ${is3D ? 'grid-cols-3' : 'grid-cols-4'}`}>
                   <label>
                     <span className="text-slate-500">x (м)</span>
-                    <input
+                    <NumberInput
                       type="number"
                       step="0.5"
                       value={f.x}
@@ -260,7 +262,7 @@ export default function MomentsVarignonPage() {
                   </label>
                   <label>
                     <span className="text-slate-500">y (м)</span>
-                    <input
+                    <NumberInput
                       type="number"
                       step="0.5"
                       value={f.y}
@@ -271,7 +273,7 @@ export default function MomentsVarignonPage() {
                   {is3D && (
                     <label>
                       <span className="text-slate-500">z (м)</span>
-                      <input
+                      <NumberInput
                         type="number"
                         step="0.5"
                         value={f.z}
@@ -282,7 +284,7 @@ export default function MomentsVarignonPage() {
                   )}
                   <label>
                     <span className="text-slate-500">Pₓ (кН)</span>
-                    <input
+                    <NumberInput
                       type="number"
                       step="1"
                       value={f.px}
@@ -292,7 +294,7 @@ export default function MomentsVarignonPage() {
                   </label>
                   <label>
                     <span className="text-slate-500">Pᵧ (кН)</span>
-                    <input
+                    <NumberInput
                       type="number"
                       step="1"
                       value={f.py}
@@ -302,8 +304,8 @@ export default function MomentsVarignonPage() {
                   </label>
                   {is3D && (
                     <label>
-                      <span className="text-slate-500">P_z (кН)</span>
-                      <input
+                      <span className="text-slate-500"><MathText>P_z (кН)</MathText></span>
+                      <NumberInput
                         type="number"
                         step="1"
                         value={f.pz}
@@ -336,7 +338,7 @@ export default function MomentsVarignonPage() {
                 <>
                   <span className="font-semibold text-[#1D4ED8]">● Силы</span>
                   <span className="font-semibold text-[#BE123C]">● Линия R</span>
-                  <span className="font-semibold text-[#065F46]">● Плечо d_R</span>
+                  <span className="font-semibold text-[#065F46]"><MathText>● Плечо d_R</MathText></span>
                 </>
               }
             >

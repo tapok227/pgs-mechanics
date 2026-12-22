@@ -23,6 +23,7 @@ import {
   SOPROMAT_MODULES,
   THEORY_CHAPTERS,
 } from '@/data/catalog';
+import { MathText } from '@/components/ui/MathText';
 
 const SECTION_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
   statics: Anchor,
@@ -117,13 +118,13 @@ export default function HomePage() {
                                 >
                                   {item.code}
                                 </span>
-                                <span className="truncate text-sm font-semibold text-slate-900">
+                                <span className="truncate text-sm font-semibold text-slate-900"><MathText>
                                   {item.title}
-                                </span>
+                                </MathText></span>
                               </div>
-                              <div className="mt-0.5 truncate text-xs text-slate-500">
+                              <div className="mt-0.5 truncate text-xs text-slate-500"><MathText>
                                 {item.subtitle}
-                              </div>
+                              </MathText></div>
                             </div>
                             <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
                           </Link>
@@ -222,9 +223,9 @@ export default function HomePage() {
                         <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                           {sec.code} · {sec.pdfRange}
                         </div>
-                        <h3 className="text-lg font-extrabold text-slate-900">
+                        <h3 className="text-lg font-extrabold text-slate-900"><MathText>
                           {sec.title}
-                        </h3>
+                        </MathText></h3>
                       </div>
                     </div>
                     <span
@@ -234,9 +235,9 @@ export default function HomePage() {
                     </span>
                   </div>
 
-                  <p className="text-xs leading-relaxed text-slate-600 md:text-sm">
+                  <p className="text-xs leading-relaxed text-slate-600 md:text-sm"><MathText>
                     {sec.description}
-                  </p>
+                  </MathText></p>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
@@ -288,7 +289,7 @@ export default function HomePage() {
             >
               <div className="min-w-0">
                 <span className="font-extrabold">{s.stage}:</span>{' '}
-                <span className="font-medium">{s.title}</span>
+                <span className="font-medium"><MathText>{s.title}</MathText></span>
               </div>
               <span
                 className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
@@ -296,9 +297,9 @@ export default function HomePage() {
                     ? 'bg-emerald-200/70 text-emerald-900'
                     : 'bg-slate-200/80 text-slate-600'
                 }`}
-              >
+              ><MathText>
                 {s.status}
-              </span>
+              </MathText></span>
             </div>
           ))}
         </div>

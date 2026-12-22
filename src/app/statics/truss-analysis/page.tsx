@@ -19,6 +19,8 @@ import {
 } from '@/components/statics/SvgHelpers';
 import { solveTruss, TRUSS_PRESETS, TrussNode } from '@/core/statics/trussAnalysis';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText, SvgMathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'truss-analysis')!;
 const sectionMeta = getSectionMeta('statics');
@@ -107,9 +109,9 @@ export default function TrussAnalysisPage() {
       </MetricGrid>
 
       {result.error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800"><MathText>
           {result.error}
-        </div>
+        </MathText></div>
       )}
 
       <SvgDiagramFrame
@@ -196,9 +198,9 @@ export default function TrussAnalysisPage() {
                   />
                 )}
                 <circle cx={p.x} cy={p.y} r="5.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
-                <text x={p.x - 12} y={p.y - 10} fontSize="12" fontWeight="800" fill="#0F172A">
+                <text x={p.x - 12} y={p.y - 10} fontSize="12" fontWeight="800" fill="#0F172A"><SvgMathText>
                   {n.label}
-                </text>
+                </SvgMathText></text>
               </g>
             );
           })}
@@ -213,14 +215,14 @@ export default function TrussAnalysisPage() {
         <div className="grid grid-cols-2 gap-3 p-4 text-xs sm:grid-cols-3 md:grid-cols-5">
           {nodes.map((n) => (
             <div key={n.id} className="rounded-lg border border-slate-200 p-2.5">
-              <div className="mb-1.5 font-bold text-slate-800">
+              <div className="mb-1.5 font-bold text-slate-800"><MathText>
                 Узел {n.label}{' '}
                 <span className="font-normal text-slate-400">({n.x}; {n.y})</span>
-              </div>
+              </MathText></div>
               <div className="grid grid-cols-2 gap-1.5">
                 <label>
                   <span className="text-slate-500">Fₓ</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="1"
                     value={n.fx}
@@ -230,7 +232,7 @@ export default function TrussAnalysisPage() {
                 </label>
                 <label>
                   <span className="text-slate-500">Fᵧ</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="1"
                     value={n.fy}
@@ -274,9 +276,9 @@ export default function TrussAnalysisPage() {
               {result.zeroMembers.map((z) => {
                 const mem = preset.members.find((mm) => mm.id === z.memberId);
                 return (
-                  <li key={z.memberId} className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2">
+                  <li key={z.memberId} className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2"><MathText>
                     <strong>Стержень {mem ? `${mem.n1}${mem.n2}` : z.memberId}:</strong> {z.explanation}
-                  </li>
+                  </MathText></li>
                 );
               })}
             </ul>

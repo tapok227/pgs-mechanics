@@ -28,6 +28,8 @@ import {
   solveGeneralTheorems,
 } from '@/core/dynamics/generalTheorems';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText, SvgMathText, plainMath } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'general-theorems')!;
 const sectionMeta = getSectionMeta('dynamics');
@@ -101,9 +103,9 @@ export default function GeneralTheoremsPage() {
                 ? 'border-[#B45309] bg-[#B45309] text-white shadow-xs'
                 : 'border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:bg-amber-50'
             }`}
-          >
+          ><MathText>
             {m.label}
-          </button>
+          </MathText></button>
         ))}
       </div>
 
@@ -112,7 +114,7 @@ export default function GeneralTheoremsPage() {
         {state.mode === 'center_of_mass' && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-800">Тела системы (m_i, x_i, y_i, v_xi, v_yi)</h3>
+              <h3 className="text-sm font-bold text-slate-800"><MathText>Тела системы (m_i, x_i, y_i, v_xi, v_yi)</MathText></h3>
               <button
                 type="button"
                 onClick={() =>
@@ -136,14 +138,14 @@ export default function GeneralTheoremsPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[540px] text-left text-xs">
-                <thead className="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                <thead className="border-b border-slate-200 text-[11px] font-bold text-slate-500">
                   <tr>
                     <th className="py-1.5 pr-2">Имя</th>
                     <th className="py-1.5 pr-2">m (кг)</th>
                     <th className="py-1.5 pr-2">x₀ (м)</th>
                     <th className="py-1.5 pr-2">y₀ (м)</th>
-                    <th className="py-1.5 pr-2">v_x0 (м/с)</th>
-                    <th className="py-1.5 pr-2">v_y0 (м/с)</th>
+                    <th className="py-1.5 pr-2"><MathText>v_x0 (м/с)</MathText></th>
+                    <th className="py-1.5 pr-2"><MathText>v_y0 (м/с)</MathText></th>
                     <th className="py-1.5" />
                   </tr>
                 </thead>
@@ -164,7 +166,7 @@ export default function GeneralTheoremsPage() {
                       </td>
                       {(['m', 'x', 'y', 'vx', 'vy'] as const).map((field) => (
                         <td key={field} className="py-1.5 pr-2">
-                          <input
+                          <NumberInput
                             type="number"
                             step="any"
                             value={b[field]}
@@ -197,7 +199,7 @@ export default function GeneralTheoremsPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-              <h3 className="text-sm font-bold text-slate-800">Внешние силы P_k^e (Н)</h3>
+              <h3 className="text-sm font-bold text-slate-800"><MathText>Внешние силы P_k^e (Н)</MathText></h3>
               <button
                 type="button"
                 onClick={() =>
@@ -225,8 +227,8 @@ export default function GeneralTheoremsPage() {
                     className="w-12 rounded border border-slate-200 bg-white px-1.5 py-1 font-bold"
                   />
                   <label className="flex items-center gap-1">
-                    <span className="text-slate-500">F_x</span>
-                    <input
+                    <span className="text-slate-500"><MathText>F_x</MathText></span>
+                    <NumberInput
                       type="number"
                       step="any"
                       value={f.fx}
@@ -242,8 +244,8 @@ export default function GeneralTheoremsPage() {
                     />
                   </label>
                   <label className="flex items-center gap-1">
-                    <span className="text-slate-500">F_y</span>
-                    <input
+                    <span className="text-slate-500"><MathText>F_y</MathText></span>
+                    <NumberInput
                       type="number"
                       step="any"
                       value={f.fy}
@@ -272,7 +274,7 @@ export default function GeneralTheoremsPage() {
             <div className="flex flex-wrap items-end gap-3 border-t border-slate-100 pt-3">
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Время наблюдения t (с)</span>
-                <input
+                <NumberInput
                   type="number"
                   min={0}
                   step="any"
@@ -290,7 +292,7 @@ export default function GeneralTheoremsPage() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Масса m (кг)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="any"
                   value={state.momMass}
@@ -299,8 +301,8 @@ export default function GeneralTheoremsPage() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">v_0x (м/с)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>v_0x (м/с)</MathText></span>
+                <NumberInput
                   type="number"
                   step="any"
                   value={state.momV0x}
@@ -309,8 +311,8 @@ export default function GeneralTheoremsPage() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-bold text-slate-700">v_0y (м/с)</span>
-                <input
+                <span className="font-bold text-slate-700"><MathText>v_0y (м/с)</MathText></span>
+                <NumberInput
                   type="number"
                   step="any"
                   value={state.momV0y}
@@ -320,7 +322,7 @@ export default function GeneralTheoremsPage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">t₀ (с)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="any"
                   value={state.momT0}
@@ -330,7 +332,7 @@ export default function GeneralTheoremsPage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">t₁ (с)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="any"
                   value={state.momT1}
@@ -351,17 +353,17 @@ export default function GeneralTheoremsPage() {
                       ? 'border-slate-900 bg-slate-900 text-white'
                       : 'border-slate-200 bg-slate-50 text-slate-700'
                   }`}
-                >
+                ><MathText>
                   {fm === 'const' ? 'Постоянная сила (F_x, F_y)' : 'Переменная сила F_x(t), F_y(t)'}
-                </button>
+                </MathText></button>
               ))}
             </div>
 
             {state.momForceMode === 'const' ? (
               <div className="grid grid-cols-2 gap-3 sm:max-w-md">
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">F_x (Н)</span>
-                  <input
+                  <span className="font-bold text-slate-700"><MathText>F_x (Н)</MathText></span>
+                  <NumberInput
                     type="number"
                     step="any"
                     value={state.momFx}
@@ -370,8 +372,8 @@ export default function GeneralTheoremsPage() {
                   />
                 </label>
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">F_y (Н)</span>
-                  <input
+                  <span className="font-bold text-slate-700"><MathText>F_y (Н)</MathText></span>
+                  <NumberInput
                     type="number"
                     step="any"
                     value={state.momFy}
@@ -383,7 +385,7 @@ export default function GeneralTheoremsPage() {
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:max-w-xl">
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">F_x(t) (Н)</span>
+                  <span className="font-bold text-slate-700"><MathText>F_x(t) (Н)</MathText></span>
                   <input
                     type="text"
                     value={state.momFxExpr}
@@ -393,7 +395,7 @@ export default function GeneralTheoremsPage() {
                   />
                 </label>
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">F_y(t) (Н)</span>
+                  <span className="font-bold text-slate-700"><MathText>F_y(t) (Н)</MathText></span>
                   <input
                     type="text"
                     value={state.momFyExpr}
@@ -418,9 +420,9 @@ export default function GeneralTheoremsPage() {
                     ? 'border-slate-900 bg-slate-900 text-white'
                     : 'border-slate-200 bg-slate-50 text-slate-700'
                 }`}
-              >
+              ><MathText>
                 Система точек (K_z = Σm(xv_y − yv_x))
-              </button>
+              </MathText></button>
               <button
                 type="button"
                 onClick={() => patch('kmSubMode', 'conservation')}
@@ -429,9 +431,9 @@ export default function GeneralTheoremsPage() {
                     ? 'border-slate-900 bg-slate-900 text-white'
                     : 'border-slate-200 bg-slate-50 text-slate-700'
                 }`}
-              >
+              ><MathText>
                 Сохранение K_z (J₀ω₀ = J₁ω₁)
-              </button>
+              </MathText></button>
             </div>
 
             {state.kmSubMode === 'particles' ? (
@@ -461,14 +463,14 @@ export default function GeneralTheoremsPage() {
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[540px] text-left text-xs">
-                    <thead className="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <thead className="border-b border-slate-200 text-[11px] font-bold text-slate-500">
                       <tr>
                         <th className="py-1.5 pr-2">Точка</th>
                         <th className="py-1.5 pr-2">m (кг)</th>
                         <th className="py-1.5 pr-2">x (м)</th>
                         <th className="py-1.5 pr-2">y (м)</th>
-                        <th className="py-1.5 pr-2">v_x (м/с)</th>
-                        <th className="py-1.5 pr-2">v_y (м/с)</th>
+                        <th className="py-1.5 pr-2"><MathText>v_x (м/с)</MathText></th>
+                        <th className="py-1.5 pr-2"><MathText>v_y (м/с)</MathText></th>
                         <th />
                       </tr>
                     </thead>
@@ -489,7 +491,7 @@ export default function GeneralTheoremsPage() {
                           </td>
                           {(['m', 'x', 'y', 'vx', 'vy'] as const).map((field) => (
                             <td key={field} className="py-1.5 pr-2">
-                              <input
+                              <NumberInput
                                 type="number"
                                 step="any"
                                 value={p[field]}
@@ -521,8 +523,8 @@ export default function GeneralTheoremsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:max-w-md pt-2">
                   <label className="space-y-1 text-xs">
-                    <span className="font-bold text-slate-700">Внешний момент ΣM_z^e (Н·м)</span>
-                    <input
+                    <span className="font-bold text-slate-700"><MathText>Внешний момент ΣM_z^e (Н·м)</MathText></span>
+                    <NumberInput
                       type="number"
                       step="any"
                       value={state.kmExternalMz}
@@ -532,7 +534,7 @@ export default function GeneralTheoremsPage() {
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Интервал Δt (с)</span>
-                    <input
+                    <NumberInput
                       type="number"
                       min={0}
                       step="any"
@@ -546,8 +548,8 @@ export default function GeneralTheoremsPage() {
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:max-w-xl">
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">J_z0 (кг·м²)</span>
-                  <input
+                  <span className="font-bold text-slate-700"><MathText>J_z0 (кг·м²)</MathText></span>
+                  <NumberInput
                     type="number"
                     step="any"
                     value={state.kmJ0}
@@ -557,7 +559,7 @@ export default function GeneralTheoremsPage() {
                 </label>
                 <label className="space-y-1 text-xs">
                   <span className="font-bold text-slate-700">ω₀ (рад/с)</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="any"
                     value={state.kmOmega0}
@@ -566,8 +568,8 @@ export default function GeneralTheoremsPage() {
                   />
                 </label>
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">J_z1 (кг·м²)</span>
-                  <input
+                  <span className="font-bold text-slate-700"><MathText>J_z1 (кг·м²)</MathText></span>
+                  <NumberInput
                     type="number"
                     step="any"
                     value={state.kmJ1}
@@ -584,7 +586,7 @@ export default function GeneralTheoremsPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="space-y-1 text-xs sm:col-span-2">
-                <span className="font-bold text-slate-700">Форма тела (осевой момент J_z)</span>
+                <span className="font-bold text-slate-700"><MathText>Форма тела (осевой момент J_z)</MathText></span>
                 <select
                   value={state.rotShape}
                   onChange={(e) => patch('rotShape', e.target.value as RotationBodyShape)}
@@ -592,7 +594,7 @@ export default function GeneralTheoremsPage() {
                 >
                   {ROTATION_SHAPES.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.label}
+                      {plainMath(s.label)}
                     </option>
                   ))}
                 </select>
@@ -600,8 +602,8 @@ export default function GeneralTheoremsPage() {
 
               {state.rotShape === 'custom' ? (
                 <label className="space-y-1 text-xs">
-                  <span className="font-bold text-slate-700">J_z (кг·м²)</span>
-                  <input
+                  <span className="font-bold text-slate-700"><MathText>J_z (кг·м²)</MathText></span>
+                  <NumberInput
                     type="number"
                     step="any"
                     value={state.rotJCustom}
@@ -613,7 +615,7 @@ export default function GeneralTheoremsPage() {
                 <>
                   <label className="space-y-1 text-xs">
                     <span className="font-bold text-slate-700">Масса m (кг)</span>
-                    <input
+                    <NumberInput
                       type="number"
                       step="any"
                       value={state.rotMass}
@@ -624,7 +626,7 @@ export default function GeneralTheoremsPage() {
                   {state.rotShape === 'rod-center' || state.rotShape === 'rod-end' ? (
                     <label className="space-y-1 text-xs">
                       <span className="font-bold text-slate-700">Длина l (м)</span>
-                      <input
+                      <NumberInput
                         type="number"
                         step="any"
                         value={state.rotL}
@@ -635,7 +637,7 @@ export default function GeneralTheoremsPage() {
                   ) : (
                     <label className="space-y-1 text-xs">
                       <span className="font-bold text-slate-700">Внешн. радиус R (м)</span>
-                      <input
+                      <NumberInput
                         type="number"
                         step="any"
                         value={state.rotR}
@@ -649,7 +651,7 @@ export default function GeneralTheoremsPage() {
               {state.rotShape === 'hollow-cylinder' && (
                 <label className="space-y-1 text-xs">
                   <span className="font-bold text-slate-700">Внутр. радиус r (м)</span>
-                  <input
+                  <NumberInput
                     type="number"
                     step="any"
                     value={state.rotInnerR}
@@ -663,7 +665,7 @@ export default function GeneralTheoremsPage() {
             <div className="grid grid-cols-3 gap-3 sm:max-w-lg">
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">ω₀ (рад/с)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="any"
                   value={state.rotOmega0}
@@ -673,7 +675,7 @@ export default function GeneralTheoremsPage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">φ₀ (рад)</span>
-                <input
+                <NumberInput
                   type="number"
                   step="any"
                   value={state.rotPhi0}
@@ -683,7 +685,7 @@ export default function GeneralTheoremsPage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span className="font-bold text-slate-700">Время t (с)</span>
-                <input
+                <NumberInput
                   type="number"
                   min={0}
                   step="any"
@@ -749,7 +751,7 @@ export default function GeneralTheoremsPage() {
                       <option value="moment">Момент M (Н·м)</option>
                       <option value="tangential_force">Касат. сила F (Н)</option>
                     </select>
-                    <input
+                    <NumberInput
                       type="number"
                       step="any"
                       value={tItem.value}
@@ -766,7 +768,7 @@ export default function GeneralTheoremsPage() {
                     {tItem.kind === 'tangential_force' && (
                       <label className="flex items-center gap-1">
                         <span className="text-slate-500">r (м):</span>
-                        <input
+                        <NumberInput
                           type="number"
                           step="any"
                           value={tItem.radius}
@@ -801,7 +803,7 @@ export default function GeneralTheoremsPage() {
       {!result.ok && (
         <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{result.error}</span>
+          <span><MathText>{result.error}</MathText></span>
         </div>
       )}
 
@@ -828,7 +830,7 @@ export default function GeneralTheoremsPage() {
               legend={
                 <>
                   <span className="font-semibold text-[#B45309]">● C₀ → C₁</span>
-                  <span className="font-semibold text-[#1D4ED8]">→ R^e</span>
+                  <span className="font-semibold text-[#1D4ED8]"><MathText>→ R^e</MathText></span>
                 </>
               }
             >
@@ -841,9 +843,9 @@ export default function GeneralTheoremsPage() {
                   return (
                     <g key={b.id}>
                       <circle cx={p.x} cy={p.y} r={Math.min(20, 7 + Math.sqrt(b.m) * 3)} fill="#F1F5F9" stroke="#334155" strokeWidth="2" />
-                      <text x={p.x} y={p.y - 14} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0F172A">
+                      <text x={p.x} y={p.y - 14} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0F172A"><SvgMathText>
                         {b.name} ({b.m} кг)
-                      </text>
+                      </SvgMathText></text>
                     </g>
                   );
                 })}

@@ -19,6 +19,8 @@ import {
   solveTippingFriction,
 } from '@/core/statics/friction';
 import { fmtNum } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'friction')!;
 const sectionMeta = getSectionMeta('statics');
@@ -78,9 +80,9 @@ export default function FrictionPage() {
                 ? 'border-[#065F46] bg-[#065F46] text-white'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
-          >
+          ><MathText>
             {tab.label}
-          </button>
+          </MathText></button>
         ))}
       </div>
 
@@ -104,7 +106,7 @@ export default function FrictionPage() {
           </MetricGrid>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <section className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 text-xs shadow-xs lg:col-span-5 print:hidden">
+            <section className="grid grid-cols-2 content-start gap-3 self-start rounded-xl border border-slate-200 bg-white p-4 text-xs shadow-xs lg:col-span-5 print:hidden">
               {(
                 [
                   { k: 'mass', l: 'Масса m (кг)', step: 1 },
@@ -116,8 +118,8 @@ export default function FrictionPage() {
                 ] as const
               ).map((f) => (
                 <label key={f.k}>
-                  <span className="text-slate-500">{f.l}</span>
-                  <input
+                  <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                  <NumberInput
                     type="number"
                     step={f.step}
                     value={state.incline[f.k]}
@@ -215,8 +217,8 @@ export default function FrictionPage() {
               ] as const
             ).map((f) => (
               <label key={f.k}>
-                <span className="text-slate-500">{f.l}</span>
-                <input
+                <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                <NumberInput
                   type="number"
                   step={f.step}
                   value={state.tipping[f.k]}
@@ -264,8 +266,8 @@ export default function FrictionPage() {
               ] as const
             ).map((f) => (
               <label key={f.k}>
-                <span className="text-slate-500">{f.l}</span>
-                <input
+                <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                <NumberInput
                   type="number"
                   step={f.step}
                   value={state.rolling[f.k]}

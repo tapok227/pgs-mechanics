@@ -25,6 +25,8 @@ import {
   solveCompoundMotion,
 } from '@/core/kinematics/compoundMotion';
 import { fmtNum, Vec3 } from '@/core/math';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'compound-motion')!;
 const sectionMeta = getSectionMeta('kinematics');
@@ -90,9 +92,9 @@ export default function CompoundMotionPage() {
                 ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
-          >
+          ><MathText>
             {tab.label}
-          </button>
+          </MathText></button>
         ))}
       </div>
 
@@ -119,8 +121,8 @@ export default function CompoundMotionPage() {
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           <div>
-            <span className="font-bold">Почему ускорение Кориолиса a_k = 0: </span>
-            {result.zeroCoriolisReasons.join('; ')}.
+            <span className="font-bold"><MathText>Почему ускорение Кориолиса a_k = 0: </MathText></span>
+            <MathText>{result.zeroCoriolisReasons.join('; ')}</MathText>.
           </div>
         </div>
       )}
@@ -146,8 +148,8 @@ export default function CompoundMotionPage() {
                   ] as const
                 ).map((f) => (
                   <label key={f.k}>
-                    <span className="text-slate-500">{f.l}</span>
-                    <input
+                    <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                    <NumberInput
                       type="number"
                       step={f.step}
                       value={state.planar[f.k]}
@@ -159,7 +161,7 @@ export default function CompoundMotionPage() {
               </div>
               {state.planar.rhoR > 0 && (
                 <div className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-2">
-                  <span className="text-slate-600">Сторона центра кривизны ρ_r:</span>
+                  <span className="text-slate-600"><MathText>Сторона центра кривизны ρ_r:</MathText></span>
                   <div className="flex gap-1">
                     {([1, -1] as const).map((s) => (
                       <button
@@ -171,15 +173,15 @@ export default function CompoundMotionPage() {
                             ? 'bg-slate-900 text-white'
                             : 'bg-white text-slate-600 border border-slate-200'
                         }`}
-                      >
+                      ><MathText>
                         {s === 1 ? 'Влево от v_r' : 'Вправо'}
-                      </button>
+                      </MathText></button>
                     ))}
                   </div>
                 </div>
               )}
               <div className="border-t border-slate-100 pt-2.5">
-                <div className="mb-1.5 text-[11px] font-bold uppercase text-slate-400">
+                <div className="mb-1.5 text-[11px] font-bold text-slate-400">
                   Поступательная добавка (опц.)
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -192,8 +194,8 @@ export default function CompoundMotionPage() {
                     ] as const
                   ).map((f) => (
                     <label key={f.k}>
-                      <span className="text-slate-500">{f.l}</span>
-                      <input
+                      <span className="text-slate-500"><MathText>{f.l}</MathText></span>
+                      <NumberInput
                         type="number"
                         step="0.5"
                         value={state.planar[f.k]}
@@ -217,12 +219,12 @@ export default function CompoundMotionPage() {
                 ] as const
               ).map((vec) => (
                 <div key={vec.k} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-                  <div className="mb-1 font-bold text-slate-700">{vec.l}</div>
+                  <div className="mb-1 font-bold text-slate-700"><MathText>{vec.l}</MathText></div>
                   <div className="grid grid-cols-3 gap-2">
                     {(['x', 'y', 'z'] as const).map((axis) => (
                       <label key={axis}>
                         <span className="text-slate-400">{axis}</span>
-                        <input
+                        <NumberInput
                           type="number"
                           step="0.5"
                           value={state.spatial[vec.k][axis]}
@@ -247,9 +249,9 @@ export default function CompoundMotionPage() {
                 subtitle="Стержень OM вращается вокруг оси O с угловой скоростью ω_e"
                 legend={
                   <>
-                    <span className="font-semibold text-[#065F46]">● v_r</span>
-                    <span className="font-semibold text-[#B45309]">● v_e</span>
-                    <span className="font-semibold text-[#1D4ED8]">● v_a</span>
+                    <span className="font-semibold text-[#065F46]"><MathText>● v_r</MathText></span>
+                    <span className="font-semibold text-[#B45309]"><MathText>● v_e</MathText></span>
+                    <span className="font-semibold text-[#1D4ED8]"><MathText>● v_a</MathText></span>
                   </>
                 }
               >
@@ -297,10 +299,10 @@ export default function CompoundMotionPage() {
                 subtitle="Вектор a_k направлен под углом 90° к v_r в сторону вращения ω_e"
                 legend={
                   <>
-                    <span className="font-semibold text-[#065F46]">● a_r</span>
-                    <span className="font-semibold text-[#B45309]">● a_e</span>
-                    <span className="font-semibold text-[#4338CA]">● a_k</span>
-                    <span className="font-semibold text-[#BE123C]">● a_a</span>
+                    <span className="font-semibold text-[#065F46]"><MathText>● a_r</MathText></span>
+                    <span className="font-semibold text-[#B45309]"><MathText>● a_e</MathText></span>
+                    <span className="font-semibold text-[#4338CA]"><MathText>● a_k</MathText></span>
+                    <span className="font-semibold text-[#BE123C]"><MathText>● a_a</MathText></span>
                   </>
                 }
               >
@@ -347,9 +349,9 @@ export default function CompoundMotionPage() {
                 subtitle="Аксонометрическая схема взаимного расположения ω_e, v_r и a_k"
                 legend={
                   <>
-                    <span className="font-semibold text-[#1D4ED8]">● ω_e</span>
-                    <span className="font-semibold text-[#065F46]">● v_r</span>
-                    <span className="font-semibold text-[#4338CA]">● a_k</span>
+                    <span className="font-semibold text-[#1D4ED8]"><MathText>● ω_e</MathText></span>
+                    <span className="font-semibold text-[#065F46]"><MathText>● v_r</MathText></span>
+                    <span className="font-semibold text-[#4338CA]"><MathText>● a_k</MathText></span>
                   </>
                 }
               >
@@ -381,10 +383,10 @@ export default function CompoundMotionPage() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-3.5 text-xs">
-                  <div className="font-bold text-[#1D4ED8]">v_a = ({fmtNum(result.va.x, 3)}; {fmtNum(result.va.y, 3)}; {fmtNum(result.va.z, 3)}) м/с</div>
+                  <div className="font-bold text-[#1D4ED8]"><MathText>v_a = ({fmtNum(result.va.x, 3)}; {fmtNum(result.va.y, 3)}; {fmtNum(result.va.z, 3)}) м/с</MathText></div>
                 </div>
                 <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-3.5 text-xs">
-                  <div className="font-bold text-[#BE123C]">a_a = ({fmtNum(result.aa.x, 3)}; {fmtNum(result.aa.y, 3)}; {fmtNum(result.aa.z, 3)}) м/с²</div>
+                  <div className="font-bold text-[#BE123C]"><MathText>a_a = ({fmtNum(result.aa.x, 3)}; {fmtNum(result.aa.y, 3)}; {fmtNum(result.aa.z, 3)}) м/с²</MathText></div>
                 </div>
               </div>
             </>

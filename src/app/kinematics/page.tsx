@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { getSectionMeta, getSolversBySection } from '@/data/catalog';
+import { MathText } from '@/components/ui/MathText';
 
 export default function KinematicsHubPage() {
   const section = getSectionMeta('kinematics');
@@ -18,12 +19,12 @@ export default function KinematicsHubPage() {
             {solvers.length} решебника
           </span>
         </div>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl"><MathText>
           {section.title}
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
+        </MathText></h1>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600"><MathText>
           {section.description}
-        </p>
+        </MathText></p>
 
         <div className="mt-4 flex flex-wrap gap-2.5">
           <Link
@@ -66,12 +67,12 @@ export default function KinematicsHubPage() {
                 )}
               </div>
 
-              <h2 className="text-base font-bold text-slate-900 group-hover:text-[#1D4ED8]">
+              <h2 className="text-base font-bold text-slate-900 group-hover:text-[#1D4ED8]"><MathText>
                 {solver.title}
-              </h2>
-              <p className="text-xs leading-relaxed text-slate-600">
+              </MathText></h2>
+              <p className="text-xs leading-relaxed text-slate-600"><MathText>
                 {solver.description}
-              </p>
+              </MathText></p>
 
               <ul className="space-y-1 pt-1 text-[11px] text-slate-500">
                 {solver.features.map((f) => (
