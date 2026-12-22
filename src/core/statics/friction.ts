@@ -125,6 +125,8 @@ export function solveInclineFriction(s: InclineState) {
 
   const N = roundClean(G * Math.cos(aRad) - s.pullP * Math.sin(bRad), 3);
   const tForce = roundClean(s.pullP * Math.cos(bRad) - G * Math.sin(aRad), 3);
+  // трение скольжения не бывает больше трения покоя
+  const fKinetic = Math.min(s.fKinetic, s.fStatic);
   const fMax = N > 0 ? roundClean(s.fStatic * N, 3) : 0;
 
   let status: 'liftoff' | 'rest' | 'slide-up' | 'slide-down' = 'rest';
@@ -142,13 +144,13 @@ export function solveInclineFriction(s: InclineState) {
     statusText = 'Тело находится в покое (равновесие с учётом трения покоя).';
   } else if (tForce > fMax) {
     status = 'slide-up';
-    fActual = roundClean(-s.fKinetic * N, 3);
-    accel = roundClean((tForce - s.fKinetic * N) / Math.max(s.mass, 1e-6), 3);
+    fActual = roundClean(-fKinetic * N, 3);
+    accel = roundClean((tForce - fKinetic * N) / Math.max(s.mass, 1e-6), 3);
     statusText = `Скольжение ВВЕРХ по плоскости с ускорением a = ${fmtNum(accel, 3)} м/с².`;
   } else {
     status = 'slide-down';
-    fActual = roundClean(s.fKinetic * N, 3);
-    accel = roundClean((Math.abs(tForce) - s.fKinetic * N) / Math.max(s.mass, 1e-6), 3);
+    fActual = roundClean(fKinetic * N, 3);
+    accel = roundClean((Math.abs(tForce) - fKinetic * N) / Math.max(s.mass, 1e-6), 3);
     statusText = `Соскальзывание ВНИЗ по плоскости с ускорением a = ${fmtNum(accel, 3)} м/с².`;
   }
 

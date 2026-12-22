@@ -72,6 +72,8 @@ export interface TrussAnalysisResult {
   zeroMembers: ZeroMemberInfo[];
   jointSteps: JointStep[];
   ritterResults: RitterResult[];
+  /** Почему какое-то из заданных сечений не посчитано */
+  ritterErrors: string[];
 }
 
 export const TRUSS_PRESETS: TrussPreset[] = [
@@ -315,6 +317,48 @@ function findZeroMembersByLemmas(
   return Array.from(zeroMap.values());
 }
 
+/** Ошибки геометрии, при которых расчет не имеет смысла */
+function findGeometryError(nodes: TrussNode[], members: TrussMember[]): string | null {
+  if (nodes.length < 3 || members.length === 0) return 'Задайте не менее трех узлов и соединяющие их стержни.';
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      if (Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y) < 1e-6) {
+        return `Узлы ${nodes[i].label} и ${nodes[j].label} находятся в одной точке.`;
+      }
+    }
+  }
+  const ids = new Set(nodes.map((n) => n.id));
+  const pairs = new Set<string>();
+  for (const m of members) {
+    if (!ids.has(m.n1) || !ids.has(m.n2)) return 'Есть стержень с удаленным узлом.';
+    if (m.n1 === m.n2) return `Стержень ${m.n1}${m.n2} соединяет узел сам с собой.`;
+    const key = [m.n1, m.n2].sort().join('|');
+    if (pairs.has(key)) return `Стержень ${m.n1}${m.n2} задан дважды.`;
+    pairs.add(key);
+  }
+  const lonely = nodes.find((n) => !members.some((m) => m.n1 === n.id || m.n2 === n.id));
+  if (lonely) return `К узлу ${lonely.label} не присоединен ни один стержень.`;
+  return null;
+}
+
+/** Узлы, достижимые из start по стержням, не попавшим в сечение */
+function reachableNodes(start: string, members: TrussMember[], cut: Set<string>): Set<string> {
+  const seen = new Set([start]);
+  const queue = [start];
+  while (queue.length) {
+    const current = queue.pop()!;
+    for (const m of members) {
+      if (cut.has(m.id) || (m.n1 !== current && m.n2 !== current)) continue;
+      const next = m.n1 === current ? m.n2 : m.n1;
+      if (!seen.has(next)) {
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return seen;
+}
+
 export function solveTruss(
   nodes: TrussNode[],
   members: TrussMember[],
@@ -337,23 +381,33 @@ export function solveTruss(
   const isStaticallyDeterminate = k === 2 * m - 3 && k + r === 2 * m;
   const determinacyFormula = `k = 2m - 3 \\implies ${k} ${k === 2 * m - 3 ? '=' : '\\neq'} 2\\cdot${m} - 3 = ${2 * m - 3}, \\quad r = ${r}`;
 
-  const zeroMembers = findZeroMembersByLemmas(nodes, members);
+  const geometryError = findGeometryError(nodes, members);
+  const zeroMembers = geometryError ? [] : findZeroMembersByLemmas(nodes, members);
+  const fail = (
+    error: string,
+    reactions: Record<string, { rx: number; ry: number }> = {}
+  ): TrussAnalysisResult => ({
+    ok: false,
+    error,
+    m,
+    k,
+    r,
+    isStaticallyDeterminate: false,
+    determinacyFormula,
+    reactions,
+    memberForces: {},
+    zeroMembers,
+    jointSteps: [],
+    ritterResults: [],
+    ritterErrors: [],
+  });
+
+  if (geometryError) return fail(geometryError);
 
   if (r !== 3 || k + r !== 2 * m) {
-    return {
-      ok: false,
-      error: `Система не является статически определимой (m=${m}, k=${k}, r=${r}). Требуется r=3 и k+r=2m.`,
-      m,
-      k,
-      r,
-      isStaticallyDeterminate: false,
-      determinacyFormula,
-      reactions: {},
-      memberForces: {},
-      zeroMembers,
-      jointSteps: [],
-      ritterResults: [],
-    };
+    return fail(
+      `Система не является статически определимой (m=${m}, k=${k}, r=${r}). Требуется r=3 и k+r=2m.`
+    );
   }
 
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
@@ -386,20 +440,7 @@ export function solveTruss(
   });
 
   if (!reactRes.ok) {
-    return {
-      ok: false,
-      error: 'Опорные реакции образуют вырожденную систему — проверьте опоры.',
-      m,
-      k,
-      r,
-      isStaticallyDeterminate: false,
-      determinacyFormula,
-      reactions,
-      memberForces: {},
-      zeroMembers,
-      jointSteps: [],
-      ritterResults: [],
-    };
+    return fail('Опорные реакции образуют вырожденную систему — проверьте опоры.', reactions);
   }
 
   reactionUnknowns.forEach((ru, idx) => {
@@ -440,20 +481,7 @@ export function solveTruss(
 
   const sysRes = solveLinearSystem(A, b);
   if (!sysRes.ok) {
-    return {
-      ok: false,
-      error: sysRes.error || 'Ферма геометрически изменяема.',
-      m,
-      k,
-      r,
-      isStaticallyDeterminate: false,
-      determinacyFormula,
-      reactions,
-      memberForces: {},
-      zeroMembers,
-      jointSteps: [],
-      ritterResults: [],
-    };
+    return fail(sysRes.error || 'Ферма геометрически изменяема.', reactions);
   }
 
   const memberForces: Record<string, number> = {};
@@ -495,19 +523,38 @@ export function solveTruss(
 
   // 4. Расчёт сечений Риттера (если заданы в пресете)
   const ritterResults: RitterResult[] = [];
+  const ritterErrors: string[] = [];
   for (const cut of ritterCuts) {
     const target = members.find((mm) => mm.id === cut.targetMemberId);
     const others = cut.memberIds
       .filter((id) => id !== cut.targetMemberId)
       .map((id) => members.find((mm) => mm.id === id))
       .filter(Boolean) as TrussMember[];
-    if (!target || others.length !== 2) continue;
+    if (!target || others.length !== 2 || new Set(cut.memberIds).size !== 3) {
+      ritterErrors.push(`${cut.label}: выберите три разных стержня.`);
+      continue;
+    }
 
-    // Разделим узлы по координате x середины целевого стержня (приближённо для левой/правой части)
     const tN1 = nodeMap.get(target.n1)!;
     const tN2 = nodeMap.get(target.n2)!;
-    const cutX = (tN1.x + tN2.x) / 2;
-    const sideNodes = nodes.filter((n) => (cut.side === 'left' ? n.x <= cutX : n.x >= cutX));
+
+    // Сечение должно делить ферму ровно на две части и пересекать все три стержня
+    const cutSet = new Set<string>(cut.memberIds);
+    const partA = reachableNodes(target.n1, members, cutSet);
+    const partB = reachableNodes(target.n2, members, cutSet);
+    const splits =
+      !partA.has(target.n2) &&
+      partA.size + partB.size === nodes.length &&
+      [target, ...others].every((mm) => partA.has(mm.n1) !== partA.has(mm.n2));
+    if (!splits) {
+      ritterErrors.push(`${cut.label}: эти три стержня не делят ферму на две части.`);
+      continue;
+    }
+    const meanX = (ids: Set<string>) =>
+      [...ids].reduce((acc, id) => acc + nodeMap.get(id)!.x, 0) / ids.size;
+    const [leftPart, rightPart] = meanX(partA) <= meanX(partB) ? [partA, partB] : [partB, partA];
+    const sidePart = cut.side === 'left' ? leftPart : rightPart;
+    const sideNodes = nodes.filter((n) => sidePart.has(n.id));
 
     // Находим точку пересечения двух других стержней
     const mA = others[0];
@@ -543,7 +590,9 @@ export function solveTruss(
         mExt += (n.x - rxP) * fy - (n.y - ryP) * fx;
       }
       const coeffS = (targetFrom.x - rxP) * tuy - (targetFrom.y - ryP) * tux;
-      if (Math.abs(coeffS) > 1e-6) {
+      if (Math.abs(coeffS) <= 1e-6) {
+        ritterErrors.push(`${cut.label}: все три стержня пересекаются в одной точке, метод моментов неприменим.`);
+      } else {
         const sVal = roundClean(-mExt / coeffS, 3);
         const diff = roundClean(Math.abs(sVal - memberForces[target.id]), 4);
         const matchNode = nodes.find((n) => Math.hypot(n.x - rxP, n.y - ryP) < 1e-3);
@@ -572,7 +621,9 @@ export function solveTruss(
         fExt += fx * nx + fy * ny;
       }
       const coeffS = tux * nx + tuy * ny;
-      if (Math.abs(coeffS) > 1e-6) {
+      if (Math.abs(coeffS) <= 1e-6) {
+        ritterErrors.push(`${cut.label}: все три стержня параллельны, метод проекций неприменим.`);
+      } else {
         const sVal = roundClean(-fExt / coeffS, 3);
         const diff = roundClean(Math.abs(sVal - memberForces[target.id]), 4);
         ritterResults.push({
@@ -602,5 +653,6 @@ export function solveTruss(
     zeroMembers,
     jointSteps,
     ritterResults,
+    ritterErrors,
   };
 }

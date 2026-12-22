@@ -17,9 +17,15 @@ import {
   SvgRollerSupport,
   SvgVector,
 } from '@/components/statics/SvgHelpers';
-import { solveTruss, TRUSS_PRESETS, TrussNode } from '@/core/statics/trussAnalysis';
+import {
+  RitterCut,
+  solveTruss,
+  TRUSS_PRESETS,
+  TrussMember,
+  TrussNode,
+} from '@/core/statics/trussAnalysis';
+import { TrussEditor } from '@/components/statics/TrussEditor';
 import { fmtNum } from '@/core/math';
-import { NumberInput } from '@/components/ui/NumberInput';
 import { MathText, SvgMathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'truss-analysis')!;
@@ -28,12 +34,10 @@ const sectionMeta = getSectionMeta('statics');
 export default function TrussAnalysisPage() {
   const [activePresetId, setActivePresetId] = useState(TRUSS_PRESETS[0].id);
   const [nodes, setNodes] = useState<TrussNode[]>(() => structuredClone(TRUSS_PRESETS[0].nodes));
-  const preset = TRUSS_PRESETS.find((p) => p.id === activePresetId) ?? TRUSS_PRESETS[0];
+  const [members, setMembers] = useState<TrussMember[]>(() => structuredClone(TRUSS_PRESETS[0].members));
+  const [cuts, setCuts] = useState<RitterCut[]>(() => structuredClone(TRUSS_PRESETS[0].ritterCuts));
 
-  const result = useMemo(
-    () => solveTruss(nodes, preset.members, preset.ritterCuts),
-    [nodes, preset.members, preset.ritterCuts]
-  );
+  const result = useMemo(() => solveTruss(nodes, members, cuts), [nodes, members, cuts]);
 
   const zeroSet = useMemo(
     () => new Set(result.zeroMembers.map((z) => z.memberId)),
@@ -41,6 +45,7 @@ export default function TrussAnalysisPage() {
   );
 
   const vp = useMemo(() => {
+    if (!nodes.length) return createViewport({ minX: 0, maxX: 1, minY: 0, maxY: 1 }, 660, 320, 44);
     const xs = nodes.map((n) => n.x);
     const ys = nodes.map((n) => n.y);
     const minX = Math.min(...xs) - 1;
@@ -51,10 +56,6 @@ export default function TrussAnalysisPage() {
   }, [nodes]);
 
   const nodeMap = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
-
-  const updateNodeLoad = (id: string, field: 'fx' | 'fy', value: number) => {
-    setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, [field]: value } : n)));
-  };
 
   return (
     <SolverShell
@@ -77,6 +78,8 @@ export default function TrussAnalysisPage() {
         onSelect={(item) => {
           setActivePresetId(item.id);
           setNodes(structuredClone(item.value.nodes));
+          setMembers(structuredClone(item.value.members));
+          setCuts(structuredClone(item.value.ritterCuts));
         }}
       />
 
@@ -129,15 +132,15 @@ export default function TrussAnalysisPage() {
           <SvgArrowDefs prefix="truss" />
 
           {/* Стержни */}
-          {preset.members.map((mem) => {
+          {members.map((mem) => {
             const n1 = nodeMap.get(mem.n1);
             const n2 = nodeMap.get(mem.n2);
             if (!n1 || !n2) return null;
             const p1 = vp.toSvg(n1.x, n1.y);
             const p2 = vp.toSvg(n2.x, n2.y);
             const f = result.memberForces[mem.id] ?? 0;
-            const isZero = zeroSet.has(mem.id) || Math.abs(f) < 1e-3;
-            const stroke = isZero ? '#94A3B8' : f > 0 ? '#1D4ED8' : '#BE123C';
+            const isZero = result.ok && (zeroSet.has(mem.id) || Math.abs(f) < 1e-3);
+            const stroke = !result.ok ? '#475569' : isZero ? '#94A3B8' : f > 0 ? '#1D4ED8' : '#BE123C';
             const mx = (p1.x + p2.x) / 2;
             const my = (p1.y + p2.y) / 2;
             return (
@@ -151,6 +154,8 @@ export default function TrussAnalysisPage() {
                   strokeWidth={isZero ? 2.2 : 3.6}
                   strokeDasharray={isZero ? '6 4' : undefined}
                 />
+                {result.ok && (
+                  <>
                 <rect
                   x={mx - 24}
                   y={my - 9}
@@ -172,6 +177,8 @@ export default function TrussAnalysisPage() {
                 >
                   {isZero ? '0' : `${f > 0 ? '+' : ''}${fmtNum(f, 1)}`}
                 </text>
+                  </>
+                )}
               </g>
             );
           })}
@@ -197,6 +204,19 @@ export default function TrussAnalysisPage() {
                     label={`${Math.abs(n.fy)} кН`}
                   />
                 )}
+                {Math.abs(n.fx) > 1e-3 && (
+                  <SvgVector
+                    prefix="truss"
+                    x1={n.fx > 0 ? p.x - 44 : p.x + 44}
+                    y1={p.y}
+                    x2={p.x}
+                    y2={p.y}
+                    color="amber"
+                    strokeWidth={2.5}
+                    label={`${Math.abs(n.fx)} кН`}
+                    labelAt="mid"
+                  />
+                )}
                 <circle cx={p.x} cy={p.y} r="5.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
                 <text x={p.x - 12} y={p.y - 10} fontSize="12" fontWeight="800" fill="#0F172A"><SvgMathText>
                   {n.label}
@@ -207,44 +227,25 @@ export default function TrussAnalysisPage() {
         </svg>
       </SvgDiagramFrame>
 
-      {/* Редактирование узловых нагрузок */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs print:hidden">
-        <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-800">
-          Узловые нагрузки (кН) — можно изменять прямо в таблице
-        </div>
-        <div className="grid grid-cols-2 gap-3 p-4 text-xs sm:grid-cols-3 md:grid-cols-5">
-          {nodes.map((n) => (
-            <div key={n.id} className="rounded-lg border border-slate-200 p-2.5">
-              <div className="mb-1.5 font-bold text-slate-800"><MathText>
-                Узел {n.label}{' '}
-                <span className="font-normal text-slate-400">({n.x}; {n.y})</span>
-              </MathText></div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <label>
-                  <span className="text-slate-500">Fₓ</span>
-                  <NumberInput
-                    type="number"
-                    step="1"
-                    value={n.fx}
-                    onChange={(e) => updateNodeLoad(n.id, 'fx', Number(e.target.value) || 0)}
-                    className="w-full rounded border border-slate-200 px-1.5 py-0.5 font-mono"
-                  />
-                </label>
-                <label>
-                  <span className="text-slate-500">Fᵧ</span>
-                  <NumberInput
-                    type="number"
-                    step="1"
-                    value={n.fy}
-                    onChange={(e) => updateNodeLoad(n.id, 'fy', Number(e.target.value) || 0)}
-                    className="w-full rounded border border-slate-200 px-1.5 py-0.5 font-mono"
-                  />
-                </label>
-              </div>
-            </div>
+      <TrussEditor
+        nodes={nodes}
+        members={members}
+        cuts={cuts}
+        onChange={(next) => {
+          setActivePresetId('');
+          if (next.nodes) setNodes(next.nodes);
+          if (next.members) setMembers(next.members);
+          if (next.cuts) setCuts(next.cuts);
+        }}
+      />
+
+      {result.ritterErrors.length > 0 && (
+        <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+          {result.ritterErrors.map((message) => (
+            <div key={message}>{message}</div>
           ))}
         </div>
-      </section>
+      )}
 
       {/* Пошаговый разбор */}
       <div className="space-y-3">
@@ -274,7 +275,7 @@ export default function TrussAnalysisPage() {
           >
             <ul className="space-y-1.5 text-xs text-slate-700">
               {result.zeroMembers.map((z) => {
-                const mem = preset.members.find((mm) => mm.id === z.memberId);
+                const mem = members.find((mm) => mm.id === z.memberId);
                 return (
                   <li key={z.memberId} className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2"><MathText>
                     <strong>Стержень {mem ? `${mem.n1}${mem.n2}` : z.memberId}:</strong> {z.explanation}
@@ -288,7 +289,7 @@ export default function TrussAnalysisPage() {
         {result.ritterResults.map((rr, idx) => (
           <AcademicStepCard
             key={rr.cut.id}
-            step={3 + idx}
+            step={(result.zeroMembers.length > 0 ? 3 : 2) + idx}
             title={`Метод Риттера (сечений): ${rr.cut.label}`}
             explanation={`${rr.methodLabel}. Невязка со значением из метода вырезания узлов: ${fmtNum(rr.verifiedDiff, 4)} кН.`}
             formulas={rr.formulas}
@@ -298,7 +299,7 @@ export default function TrussAnalysisPage() {
 
         {result.jointSteps.length > 0 && (
           <AcademicStepCard
-            step={3 + result.ritterResults.length}
+            step={(result.zeroMembers.length > 0 ? 3 : 2) + result.ritterResults.length}
             title="Метод вырезания узлов (последовательный обход)"
             explanation="Вырезаем узлы, в которых не более двух неизвестных усилий."
             formulas={result.jointSteps.flatMap((j) =>

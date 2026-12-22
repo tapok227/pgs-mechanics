@@ -190,7 +190,7 @@ const RECT_TORSION_TABLE: Array<{ ratio: number; alpha: number; beta: number }> 
 
 export function computeTorsionSectionProps(
   section: TorsionShaftProblemInput['segments'][number]['section']
-): { Ip_cm4: number; Wp_cm3: number } {
+): { Ip_cm4: number; Wp_cm3: number; alpha?: number; beta?: number; ratio?: number } {
   if (section.type === 'solid_circle') {
     const D_cm = section.D_mm / 10;
     const Ip_cm4 = (Math.PI * Math.pow(D_cm, 4)) / 32;
@@ -230,11 +230,14 @@ export function computeTorsionSectionProps(
 
   const Ip_cm4 = alpha * h_cm * Math.pow(b_cm, 3);
   const Wp_cm3 = beta * h_cm * Math.pow(b_cm, 2);
-  return { Ip_cm4, Wp_cm3 };
+  return { Ip_cm4, Wp_cm3, alpha, beta, ratio };
 }
 
 export interface TorsionSegmentResult {
   segmentId: string;
+  /** Индекс ступени вала во входных данных */
+  sourceIndex: number;
+  G_MPa: number;
   xStart_m: number;
   xEnd_m: number;
   length_m: number;
@@ -242,6 +245,7 @@ export interface TorsionSegmentResult {
   Ip_cm4: number;
   Wp_cm3: number;
   tauMax_MPa: number;
+  thetaDegPerM: number; // относительный угол закручивания, град/м
   deltaPhi_rad: number;
   phiStart_deg: number;
   phiEnd_deg: number;
@@ -252,6 +256,12 @@ export interface TorsionSolverOutput {
   segments: TorsionSegmentResult[];
   maxShearStress_MPa: number;
   maxTwistAngleAbs_deg: number;
+  maxThetaDegPerM: number;
+  isStrengthOk: boolean;
+  isStiffnessOk: boolean;
+  /** Требуемый диаметр сплошного круглого вала (один на всю длину), мм */
+  requiredDiameterStrength_mm: number;
+  requiredDiameterStiffness_mm?: number;
 }
 
 export function solveTorsionShaft(input: TorsionShaftProblemInput): TorsionSolverOutput {
@@ -272,7 +282,8 @@ export function solveTorsionShaft(input: TorsionShaftProblemInput): TorsionSolve
     xPoints.add(s.xStart);
     xPoints.add(s.xEnd);
   });
-  moments.forEach((m) => xPoints.add(Number(m.x_m.toFixed(6))));
+  const onShaft = moments.map((m) => ({ ...m, x_m: Math.min(totalLength, Math.max(0, m.x_m)) }));
+  onShaft.forEach((m) => xPoints.add(Number(m.x_m.toFixed(6))));
   const sortedX = Array.from(xPoints).sort((a, b) => a - b);
 
   const results: TorsionSegmentResult[] = [];
@@ -290,11 +301,11 @@ export function solveTorsionShaft(input: TorsionShaftProblemInput): TorsionSolve
 
     let Mk_kNm = 0;
     if (fixedEnd === 'left') {
-      for (const m of moments) {
+      for (const m of onShaft) {
         if (m.x_m >= xEnd - 1e-6) Mk_kNm += m.moment_kNm;
       }
     } else {
-      for (const m of moments) {
+      for (const m of onShaft) {
         if (m.x_m <= xStart + 1e-6) Mk_kNm -= m.moment_kNm;
       }
     }
@@ -306,8 +317,14 @@ export function solveTorsionShaft(input: TorsionShaftProblemInput): TorsionSolve
     const deltaPhi_rad =
       ((Mk_kNm * 1e6) * (length_m * 1000)) / (parentSeg.G_MPa * (Ip_cm4 * 1e4));
 
+    const thetaDegPerM =
+      ((Math.abs(Mk_kNm) * 1e6) / (parentSeg.G_MPa * (Ip_cm4 * 1e4))) * 1000 * (180 / Math.PI);
+
     results.push({
       segmentId: `${parentSeg.id}_${i + 1}`,
+      sourceIndex: Math.max(0, segments.findIndex((s) => s.id === parentSeg.id)),
+      G_MPa: parentSeg.G_MPa,
+      thetaDegPerM: Number(thetaDegPerM.toFixed(4)),
       xStart_m: xStart,
       xEnd_m: xEnd,
       length_m,
@@ -338,10 +355,39 @@ export function solveTorsionShaft(input: TorsionShaftProblemInput): TorsionSolve
     }
   }
 
+  const maxShearStress_MPa = Math.max(...results.map((r) => r.tauMax_MPa), 0);
+  const maxThetaDegPerM = Math.max(...results.map((r) => r.thetaDegPerM), 0);
+  const { allowableShearStress_MPa, allowableTwistDegPerMeter } = input;
+
+  // Подбор диаметра: d >= (16M / (pi*[tau]))^(1/3) и d >= (32M / (pi*G*[theta]))^(1/4)
+  const requiredDiameterStrength_mm = Math.max(
+    ...results.map((r) =>
+      Math.cbrt((16 * Math.abs(r.Mk_kNm) * 1e6) / (Math.PI * allowableShearStress_MPa))
+    ),
+    0
+  );
+  const requiredDiameterStiffness_mm = allowableTwistDegPerMeter
+    ? Math.max(
+        ...results.map((r) => {
+          const thetaRadPerMm = (allowableTwistDegPerMeter * Math.PI) / 180 / 1000;
+          return Math.pow(
+            (32 * Math.abs(r.Mk_kNm) * 1e6) / (Math.PI * r.G_MPa * thetaRadPerMm),
+            0.25
+          );
+        }),
+        0
+      )
+    : undefined;
+
   return {
     reactionMomentWall_kNm,
     segments: results,
-    maxShearStress_MPa: Math.max(...results.map((r) => r.tauMax_MPa), 0),
+    maxShearStress_MPa,
+    maxThetaDegPerM,
+    isStrengthOk: maxShearStress_MPa <= allowableShearStress_MPa,
+    isStiffnessOk: !allowableTwistDegPerMeter || maxThetaDegPerM <= allowableTwistDegPerMeter,
+    requiredDiameterStrength_mm,
+    requiredDiameterStiffness_mm,
     maxTwistAngleAbs_deg: Math.max(
       ...results.map((r) => Math.max(Math.abs(r.phiStart_deg), Math.abs(r.phiEnd_deg))),
       0

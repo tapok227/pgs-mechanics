@@ -12,8 +12,6 @@ import { solveBeamProblem } from '@/core/solver/beamSolver';
 import {
   solveSteppedRod,
   solveTorsionShaft,
-  solveCompositeSection,
-  CompositePartInput,
 } from '@/core/solver/rodAndShaftSolver';
 import {
   generateSteppedRodAcademicSteps,
@@ -23,7 +21,7 @@ import {
   BEAM_PRESETS,
   DEFAULT_STEPPED_ROD_PRESET,
   DEFAULT_TORSION_PRESET,
-  DEFAULT_COMPOSITE_SECTION_PRESET,
+  TEXTBOOK_TORSION_PRESET,
   DEFAULT_FRAME_PRESET,
 } from '@/data/presets';
 import { InteractiveBeamCanvas } from '@/components/editor/InteractiveBeamCanvas';
@@ -37,6 +35,12 @@ import { SteppedRodCanvas } from '@/components/stepped-rod/SteppedRodCanvas';
 import { SteppedRodTableForm } from '@/components/stepped-rod/SteppedRodTableForm';
 import { SteppedRodDiagramsRenderer } from '@/components/stepped-rod/SteppedRodDiagramsRenderer';
 import { FrameWorkspace } from '@/components/frame/FrameWorkspace';
+import { TorsionShaftForm } from '@/components/torsion/TorsionShaftForm';
+import { TorsionShaftDiagrams } from '@/components/torsion/TorsionShaftDiagrams';
+import { SectionBuilder } from '@/components/sections/SectionBuilder';
+import { SECTION_PRESETS, SectionPart } from '@/core/sections/profiles';
+import { MetricCard, MetricGrid } from '@/components/ui/SolverPrimitives';
+import { fmtNum } from '@/core/math';
 import {
   Compass,
   Layers,
@@ -106,13 +110,12 @@ export const SopromatPlatform: React.FC = () => {
   const [beamInput, setBeamInput] = useState<BeamProblemInput>(BEAM_PRESETS[0].data);
   const [frameInput, setFrameInput] = useState<FrameProblemInput>(DEFAULT_FRAME_PRESET);
   const [rodInput, setRodInput] = useState<SteppedRodProblemInput>(DEFAULT_STEPPED_ROD_PRESET);
-  const [shaftInput] = useState<TorsionShaftProblemInput>(DEFAULT_TORSION_PRESET);
-  const [sectionParts] = useState<CompositePartInput[]>(DEFAULT_COMPOSITE_SECTION_PRESET);
+  const [shaftInput, setShaftInput] = useState<TorsionShaftProblemInput>(DEFAULT_TORSION_PRESET);
+  const [sectionParts, setSectionParts] = useState<SectionPart[]>(SECTION_PRESETS[0].parts);
 
   const beamOutput = useMemo(() => solveBeamProblem(beamInput), [beamInput]);
   const rodOutput = useMemo(() => solveSteppedRod(rodInput), [rodInput]);
   const shaftOutput = useMemo(() => solveTorsionShaft(shaftInput), [shaftInput]);
-  const sectionOutput = useMemo(() => solveCompositeSection(sectionParts), [sectionParts]);
 
   // общий порядок в подписях всех схем платформы
   const diagramsRef = useTidyLabels();
@@ -246,36 +249,72 @@ export const SopromatPlatform: React.FC = () => {
       )}
 
       {activeModule === 'torsion_shaft' && (
-        <div className="rounded-lg border border-gray-300 bg-white p-3 shadow-sm md:p-6">
-          <h2 className="mb-4 border-b border-gray-200 pb-2 text-base font-bold md:text-lg">
-            Модуль В: Расчет ступенчатого вала на кручение
-          </h2>
-          <div className="space-y-3">
-            {shaftSteps.map((s, idx) => (
-              <div key={idx} className="rounded border border-gray-200 bg-[#F8F9FA] p-3">
-                {s.label && <div className="text-sm font-semibold"><MathText>{s.label}</MathText></div>}
-                <KatexBlock math={s.katex} />
-              </div>
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2 rounded-lg border border-gray-300 bg-white p-3 shadow-xs print:hidden">
+            <span className="w-full text-[11px] font-bold uppercase tracking-wider text-gray-600 md:w-auto md:self-center">
+              Примеры:
+            </span>
+            {[
+              { label: 'Ступенчатый вал (квадрат, круг, кольцо)', data: DEFAULT_TORSION_PRESET },
+              { label: 'Круглый вал из учебника (§4.7)', data: TEXTBOOK_TORSION_PRESET },
+            ].map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => setShaftInput(preset.data)}
+                className="rounded border border-gray-300 bg-[#F8F9FA] px-3 py-2 text-xs font-semibold hover:border-[#065F46] md:py-1.5"
+              >
+                {preset.label}
+              </button>
             ))}
+          </div>
+
+          <div className="print:hidden">
+            <TorsionShaftForm input={shaftInput} onChange={setShaftInput} />
+          </div>
+
+          <TorsionShaftDiagrams input={shaftInput} output={shaftOutput} />
+
+          <MetricGrid>
+            <MetricCard label="Момент в заделке" value={fmtNum(shaftOutput.reactionMomentWall_kNm, 2)} unit="кН·м" accent="slate" />
+            <MetricCard
+              label="Прочность: τ_max"
+              value={fmtNum(shaftOutput.maxShearStress_MPa, 1)}
+              unit="МПа"
+              hint={`${shaftOutput.isStrengthOk ? 'Обеспечена' : 'НЕ обеспечена'}: [τ] = ${shaftInput.allowableShearStress_MPa} МПа`}
+              accent={shaftOutput.isStrengthOk ? 'emerald' : 'rose'}
+            />
+            <MetricCard
+              label="Жесткость: θ_max"
+              value={fmtNum(shaftOutput.maxThetaDegPerM, 3)}
+              unit="град/м"
+              hint={`${shaftOutput.isStiffnessOk ? 'Обеспечена' : 'НЕ обеспечена'}: [θ] = ${shaftInput.allowableTwistDegPerMeter} град/м`}
+              accent={shaftOutput.isStiffnessOk ? 'emerald' : 'rose'}
+            />
+            <MetricCard label="Наибольший угол поворота" value={fmtNum(shaftOutput.maxTwistAngleAbs_deg, 3)} unit="°" accent="indigo" />
+          </MetricGrid>
+
+          <div className="rounded-lg border border-gray-300 bg-white p-3 shadow-sm md:p-6">
+            <h2 className="mb-4 border-b border-gray-200 pb-2 text-base font-bold md:text-lg">
+              Расчетно-пояснительная записка: Кручение ступенчатого вала
+            </h2>
+            <div className="space-y-3">
+              {shaftSteps.map((s, idx) => (
+                <div key={idx} className="rounded border border-gray-200 bg-[#F8F9FA] p-3">
+                  {s.label && <div className="text-sm font-semibold"><MathText>{s.label}</MathText></div>}
+                  <KatexBlock math={s.katex} />
+                  {s.note && (
+                    <div className="mt-2 text-xs font-bold text-[#065F46]"><MathText>{s.note}</MathText></div>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
 
       {activeModule === 'cross_section' && (
-        <div className="rounded-lg border border-gray-300 bg-white p-3 shadow-sm md:p-6">
-          <h2 className="mb-4 border-b border-gray-200 pb-2 text-base font-bold md:text-lg">
-            Модуль Г: Геометрические характеристики составного прокатного сечения
-          </h2>
-          <div className="rounded border border-gray-200 bg-[#F8F9FA] p-4">
-            <KatexBlock
-              math={`\\begin{aligned}
-                A_{\\Sigma} &= ${sectionOutput.totalArea_cm2}\\text{ см}^2; \\quad z_C = ${sectionOutput.zc_cm}\\text{ см}; \\quad y_C = ${sectionOutput.yc_cm}\\text{ см}; \\\\
-                I_z &= ${sectionOutput.Iz_central_cm4}\\text{ см}^4; \\quad I_y = ${sectionOutput.Iy_central_cm4}\\text{ см}^4; \\quad I_{zy} = ${sectionOutput.Izy_central_cm4}\\text{ см}^4; \\\\
-                \\alpha_0 &= ${sectionOutput.alpha0_deg}^\\circ; \\quad I_{\\max} = \\mathbf{${sectionOutput.Imax_cm4}\\text{ см}^4}; \\quad I_{\\min} = \\mathbf{${sectionOutput.Imin_cm4}\\text{ см}^4}.
-              \\end{aligned}`}
-            />
-          </div>
-        </div>
+        <SectionBuilder parts={sectionParts} onChange={setSectionParts} />
       )}
     </div>
   );

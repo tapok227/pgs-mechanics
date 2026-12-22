@@ -19,7 +19,7 @@ import {
   solveTippingFriction,
 } from '@/core/statics/friction';
 import { fmtNum } from '@/core/math';
-import { NumberInput } from '@/components/ui/NumberInput';
+import { RangeField } from '@/components/ui/RangeField';
 import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'friction')!;
@@ -109,30 +109,29 @@ export default function FrictionPage() {
             <section className="grid grid-cols-2 content-start gap-3 self-start rounded-xl border border-slate-200 bg-white p-4 text-xs shadow-xs lg:col-span-5 print:hidden">
               {(
                 [
-                  { k: 'mass', l: 'Масса m (кг)', step: 1 },
-                  { k: 'alphaDeg', l: 'Уклон α (°)', step: 1 },
-                  { k: 'pullP', l: 'Тяга P (Н)', step: 5 },
-                  { k: 'betaDeg', l: 'Угол тяги β (°)', step: 1 },
-                  { k: 'fStatic', l: 'f (покоя)', step: 0.05 },
-                  { k: 'fKinetic', l: 'f_ск (скольж.)', step: 0.05 },
+                  { k: 'mass', l: 'Масса m (кг)', step: 1, min: 0.1, max: 100000 },
+                  { k: 'alphaDeg', l: 'Уклон α (°)', step: 1, min: 0, max: 89 },
+                  { k: 'pullP', l: 'Тяга P (Н)', step: 5, min: 0, max: 1000000 },
+                  { k: 'betaDeg', l: 'Угол тяги β (°)', step: 1, min: -90, max: 90 },
+                  { k: 'fStatic', l: 'f (покоя)', step: 0.05, min: 0, max: 2 },
+                  { k: 'fKinetic', l: 'f_ск (скольж.)', step: 0.05, min: 0, max: 2 },
                 ] as const
               ).map((f) => (
-                <label key={f.k}>
-                  <span className="text-slate-500"><MathText>{f.l}</MathText></span>
-                  <NumberInput
-                    type="number"
-                    step={f.step}
-                    value={state.incline[f.k]}
-                    onChange={(e) =>
-                      setState((prev) => ({
-                        ...prev,
-                        incline: { ...prev.incline, [f.k]: Number(e.target.value) || 0 },
-                      }))
-                    }
-                    className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 font-mono"
-                  />
-                </label>
+                <RangeField
+                  key={f.k}
+                  label={f.l}
+                  step={f.step}
+                  min={f.min}
+                  max={f.max}
+                  value={state.incline[f.k]}
+                  onValue={(v) => setState((prev) => ({ ...prev, incline: { ...prev.incline, [f.k]: v } }))}
+                />
               ))}
+              {state.incline.fKinetic > state.incline.fStatic && (
+                <p className="col-span-2 font-semibold text-rose-600">
+                  <MathText>f_ск не может быть больше f покоя — в расчете принято f_ск = f.</MathText>
+                </p>
+              )}
             </section>
 
             <div className="lg:col-span-7">
@@ -140,11 +139,13 @@ export default function FrictionPage() {
                 <svg viewBox="0 0 540 260" className="w-full rounded-lg bg-slate-50">
                   <SvgArrowDefs prefix="fr-inc" />
                   {(() => {
-                    const ang = Math.max(0, Math.min(55, state.incline.alphaDeg));
+                    const ang = state.incline.alphaDeg;
                     const rad = (ang * Math.PI) / 180;
                     const x0 = 90;
                     const y0 = 225;
-                    const len = 340;
+                    // крутой склон укорачиваем, чтобы он не выходил за верх чертежа
+                    const len = Math.min(340, 190 / Math.max(Math.sin(rad), 1e-6));
+                    const friction = inclineRes.fActual < 0 ? -1 : 1;
                     const x1 = x0 + Math.cos(rad) * len;
                     const y1 = y0 - Math.sin(rad) * len;
                     const midX = (x0 + x1) / 2;
@@ -168,15 +169,28 @@ export default function FrictionPage() {
                           color="blue"
                           label="N"
                         />
-                        <SvgVector
-                          prefix="fr-inc"
-                          x1={midX}
-                          y1={midY}
-                          x2={midX + Math.cos(rad) * 58}
-                          y2={midY - Math.sin(rad) * 58}
-                          color="emerald"
-                          label="F_тр"
-                        />
+                        {Math.abs(inclineRes.fActual) > 1e-6 && (
+                          <SvgVector
+                            prefix="fr-inc"
+                            x1={midX}
+                            y1={midY}
+                            x2={midX + friction * Math.cos(rad) * 58}
+                            y2={midY - friction * Math.sin(rad) * 58}
+                            color="emerald"
+                            label="F_тр"
+                          />
+                        )}
+                        {state.incline.pullP > 0 && (
+                          <SvgVector
+                            prefix="fr-inc"
+                            x1={midX}
+                            y1={midY - 30}
+                            x2={midX + Math.cos(((ang + state.incline.betaDeg) * Math.PI) / 180) * 72}
+                            y2={midY - 30 - Math.sin(((ang + state.incline.betaDeg) * Math.PI) / 180) * 72}
+                            color="amber"
+                            label="P"
+                          />
+                        )}
                       </g>
                     );
                   })()}
@@ -208,29 +222,30 @@ export default function FrictionPage() {
           <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 text-xs md:grid-cols-6 print:hidden">
             {(
               [
-                { k: 'weightG', l: 'Вес G (Н)', step: 20 },
-                { k: 'widthB', l: 'Ширина b (м)', step: 0.1 },
-                { k: 'heightH', l: 'Высота H (м)', step: 0.1 },
-                { k: 'forceP', l: 'Сила P (Н)', step: 10 },
-                { k: 'armH', l: 'Плечо h (м)', step: 0.1 },
-                { k: 'fStatic', l: 'Коэфф. f', step: 0.05 },
+                { k: 'weightG', l: 'Вес G (Н)', step: 20, min: 1, max: 10000000 },
+                { k: 'widthB', l: 'Ширина b (м)', step: 0.1, min: 0.01, max: 100 },
+                { k: 'heightH', l: 'Высота H (м)', step: 0.1, min: 0.01, max: 100 },
+                { k: 'forceP', l: 'Сила P (Н)', step: 10, min: 0, max: 10000000 },
+                { k: 'armH', l: 'Плечо h (м)', step: 0.1, min: 0.01, max: state.tipping.heightH },
+                { k: 'fStatic', l: 'Коэфф. f', step: 0.05, min: 0, max: 2 },
               ] as const
             ).map((f) => (
-              <label key={f.k}>
-                <span className="text-slate-500"><MathText>{f.l}</MathText></span>
-                <NumberInput
-                  type="number"
-                  step={f.step}
-                  value={state.tipping[f.k]}
-                  onChange={(e) =>
-                    setState((prev) => ({
-                      ...prev,
-                      tipping: { ...prev.tipping, [f.k]: Number(e.target.value) || 0 },
-                    }))
-                  }
-                  className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 font-mono"
-                />
-              </label>
+              <RangeField
+                key={f.k}
+                label={f.l}
+                step={f.step}
+                min={f.min}
+                max={f.max}
+                value={state.tipping[f.k]}
+                onValue={(v) =>
+                  setState((prev) => {
+                    const tipping = { ...prev.tipping, [f.k]: v };
+                    // сила не может быть приложена выше верха блока
+                    tipping.armH = Math.min(tipping.armH, tipping.heightH);
+                    return { ...prev, tipping };
+                  })
+                }
+              />
             ))}
           </div>
         </>
@@ -257,29 +272,23 @@ export default function FrictionPage() {
           <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 text-xs md:grid-cols-6 print:hidden">
             {(
               [
-                { k: 'weightG', l: 'Вес G (Н)', step: 100 },
-                { k: 'radiusR', l: 'Радиус R (м)', step: 0.05 },
-                { k: 'deltaMm', l: 'δ (мм)', step: 0.05 },
-                { k: 'fStatic', l: 'f (скольж.)', step: 0.05 },
-                { k: 'alphaDeg', l: 'Уклон α (°)', step: 1 },
-                { k: 'pullP', l: 'Тяга P (Н)', step: 1 },
+                { k: 'weightG', l: 'Вес G (Н)', step: 100, min: 1, max: 10000000 },
+                { k: 'radiusR', l: 'Радиус R (м)', step: 0.05, min: 0.01, max: 100 },
+                { k: 'deltaMm', l: 'δ (мм)', step: 0.05, min: 0, max: 10 },
+                { k: 'fStatic', l: 'f (скольж.)', step: 0.05, min: 0, max: 2 },
+                { k: 'alphaDeg', l: 'Уклон α (°)', step: 1, min: 0, max: 89 },
+                { k: 'pullP', l: 'Тяга P (Н)', step: 1, min: 0, max: 10000000 },
               ] as const
             ).map((f) => (
-              <label key={f.k}>
-                <span className="text-slate-500"><MathText>{f.l}</MathText></span>
-                <NumberInput
-                  type="number"
-                  step={f.step}
-                  value={state.rolling[f.k]}
-                  onChange={(e) =>
-                    setState((prev) => ({
-                      ...prev,
-                      rolling: { ...prev.rolling, [f.k]: Number(e.target.value) || 0 },
-                    }))
-                  }
-                  className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 font-mono"
-                />
-              </label>
+              <RangeField
+                key={f.k}
+                label={f.l}
+                step={f.step}
+                min={f.min}
+                max={f.max}
+                value={state.rolling[f.k]}
+                onValue={(v) => setState((prev) => ({ ...prev, rolling: { ...prev.rolling, [f.k]: v } }))}
+              />
             ))}
           </div>
         </>

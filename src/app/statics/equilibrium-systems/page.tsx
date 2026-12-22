@@ -15,6 +15,7 @@ import {
 import {
   SvgArrowDefs,
   SvgFixedSupport,
+  SvgMomentArc,
   SvgPinSupport,
   SvgRollerSupport,
   SvgVector,
@@ -25,14 +26,36 @@ import {
   solveBeamEquilibrium,
   solveCompound,
   solveCrane,
+  SimpleBeamState,
   solveLever,
 } from '@/core/statics/equilibriumSystems';
+import { BeamLoadsEditor } from '@/components/statics/BeamLoadsEditor';
+import { RangeField } from '@/components/ui/RangeField';
 import { fmtNum } from '@/core/math';
 import { NumberInput } from '@/components/ui/NumberInput';
 import { MathText } from '@/components/ui/MathText';
 
 const solverMeta = SOLVERS.find((s) => s.id === 'equilibrium-systems')!;
 const sectionMeta = getSectionMeta('statics');
+
+/** После изменения длины опоры и нагрузки не должны оказаться за пределами балки */
+function fitToLength(beam: SimpleBeamState, L: number): SimpleBeamState {
+  const clamp = (x: number) => Math.min(L, Math.max(0, x));
+  const xB = clamp(beam.xB);
+  const xA = Math.min(clamp(beam.xA), Number((L - 0.1).toFixed(4)));
+  return {
+    ...beam,
+    L,
+    xA,
+    xB: beam.kind === 'simple' && Math.abs(xB - xA) < 0.1 ? L : xB,
+    pointLoads: beam.pointLoads.map((p) => ({ ...p, x: clamp(p.x) })),
+    moments: beam.moments.map((m) => ({ ...m, x: clamp(m.x) })),
+    distLoads: beam.distLoads.map((d) => {
+      const x1 = Math.min(d.x1, Number((L - 0.1).toFixed(4)));
+      return { ...d, x1, x2: Math.min(L, d.x2) };
+    }),
+  };
+}
 
 export default function EquilibriumSystemsPage() {
   const [activePresetId, setActivePresetId] = useState(EQUILIBRIUM_PRESETS[0].id);
@@ -128,7 +151,7 @@ export default function EquilibriumSystemsPage() {
 
           <SvgDiagramFrame
             title={state.beam.kind === 'simple' ? 'Двухопорная балка' : 'Консольная балка'}
-            subtitle="Расчётная схема с найденными реакциями опор"
+            subtitle="Расчётная схема с заданными нагрузками"
           >
             <svg viewBox="0 0 640 200" className="w-full rounded-lg bg-slate-50">
               <SvgArrowDefs prefix="eq-beam" />
@@ -151,22 +174,53 @@ export default function EquilibriumSystemsPage() {
                     {state.beam.distLoads.map((d) => {
                       const x1 = mapX(d.x1);
                       const x2 = mapX(d.x2);
-                      const h = Math.min(44, Math.max(18, d.q * 4));
+                      const h = Math.min(44, Math.max(18, Math.abs(d.q) * 4));
+                      // q > 0 давит сверху вниз, q < 0 — снизу вверх
+                      const top = d.q >= 0 ? y0 - h : y0 + h;
                       const pts =
                         d.shape === 'uniform'
-                          ? `${x1},${y0 - h} ${x2},${y0 - h} ${x2},${y0} ${x1},${y0}`
+                          ? `${x1},${top} ${x2},${top} ${x2},${y0} ${x1},${y0}`
                           : d.shape === 'tri-asc'
-                          ? `${x1},${y0} ${x2},${y0 - h} ${x2},${y0}`
-                          : `${x1},${y0 - h} ${x2},${y0} ${x1},${y0}`;
+                          ? `${x1},${y0} ${x2},${top} ${x2},${y0}`
+                          : `${x1},${top} ${x2},${y0} ${x1},${y0}`;
+                      const count = Math.max(1, Math.round((x2 - x1) / 40));
                       return (
                         <g key={d.id}>
                           <polygon points={pts} fill="#1D4ED8" fillOpacity={0.14} stroke="#1D4ED8" strokeWidth="1.4" />
-                          <text x={(x1 + x2) / 2} y={y0 - h - 6} fontSize="11" fontWeight="700" fill="#1D4ED8" textAnchor="middle">
+                          {Array.from({ length: count + 1 }, (_, i) => {
+                            const t = i / count;
+                            const k = d.shape === 'uniform' ? 1 : d.shape === 'tri-asc' ? t : 1 - t;
+                            const x = x1 + (x2 - x1) * t;
+                            return (
+                              <SvgVector
+                                key={i}
+                                prefix="eq-beam"
+                                x1={x}
+                                y1={y0 + (top - y0) * k}
+                                x2={x}
+                                y2={y0}
+                                color="blue"
+                                strokeWidth={1.2}
+                              />
+                            );
+                          })}
+                          <text x={(x1 + x2) / 2} y={d.q >= 0 ? top - 6 : top + 14} fontSize="11" fontWeight="700" fill="#1D4ED8" textAnchor="middle">
                             q={d.q}
                           </text>
                         </g>
                       );
                     })}
+
+                    {state.beam.moments.map((m) => (
+                      <SvgMomentArc
+                        key={m.id}
+                        prefix="eq-beam"
+                        cx={mapX(m.x)}
+                        cy={y0}
+                        value={m.M}
+                        label={`M=${Math.abs(m.M)}`}
+                      />
+                    ))}
 
                     {/* Сосредоточенные силы */}
                     {state.beam.pointLoads.map((pl) => {
@@ -196,64 +250,59 @@ export default function EquilibriumSystemsPage() {
               <span className="text-slate-500">Схема балки</span>
               <select
                 value={state.beam.kind}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const kind = e.target.value as SimpleBeamState['kind'];
                   setState((prev) => ({
                     ...prev,
-                    beam: { ...prev.beam, kind: e.target.value as 'simple' | 'cantilever' },
-                  }))
-                }
+                    beam: fitToLength(
+                      { ...prev.beam, kind, xA: kind === 'cantilever' ? 0 : prev.beam.xA },
+                      prev.beam.L
+                    ),
+                  }));
+                }}
                 className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5"
               >
                 <option value="simple">Двухопорная (A + B)</option>
-                <option value="cantilever">Консоль (заделка A)</option>
+                <option value="cantilever">Консоль (заделка A слева)</option>
               </select>
             </label>
-            <label>
-              <span className="text-slate-500">Длина L (м)</span>
-              <NumberInput
-                type="number"
-                step="0.5"
-                value={state.beam.L}
-                onChange={(e) =>
-                  setState((prev) => ({
-                    ...prev,
-                    beam: { ...prev.beam, L: Math.max(1, Number(e.target.value) || 1) },
-                  }))
-                }
-                className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 font-mono"
-              />
-            </label>
-            <label>
-              <span className="text-slate-500">Координата A (м)</span>
-              <NumberInput
-                type="number"
-                step="0.5"
-                value={state.beam.xA}
-                onChange={(e) =>
-                  setState((prev) => ({
-                    ...prev,
-                    beam: { ...prev.beam, xA: Number(e.target.value) || 0 },
-                  }))
-                }
-                className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 font-mono"
-              />
-            </label>
-            <label>
-              <span className="text-slate-500">Координата B (м)</span>
-              <NumberInput
-                type="number"
-                step="0.5"
-                value={state.beam.xB}
-                onChange={(e) =>
-                  setState((prev) => ({
-                    ...prev,
-                    beam: { ...prev.beam, xB: Number(e.target.value) || 0 },
-                  }))
-                }
-                className="mt-1 w-full rounded border border-slate-200 px-2 py-1.5 font-mono"
-              />
-            </label>
+            <RangeField
+              label="Длина L (м)"
+              value={state.beam.L}
+              min={1}
+              max={1000}
+              step={0.5}
+              onValue={(L) => setState((prev) => ({ ...prev, beam: fitToLength(prev.beam, L) }))}
+            />
+            {state.beam.kind === 'simple' && (
+              <>
+                <RangeField
+                  label="Координата A (м)"
+                  value={state.beam.xA}
+                  min={0}
+                  max={Number((state.beam.xB - 0.1).toFixed(4))}
+                  step={0.5}
+                  onValue={(xA) => setState((prev) => ({ ...prev, beam: { ...prev.beam, xA } }))}
+                />
+                <RangeField
+                  label="Координата B (м)"
+                  value={state.beam.xB}
+                  min={Number((state.beam.xA + 0.1).toFixed(4))}
+                  max={state.beam.L}
+                  step={0.5}
+                  onValue={(xB) => setState((prev) => ({ ...prev, beam: { ...prev.beam, xB } }))}
+                />
+              </>
+            )}
           </div>
+
+          <BeamLoadsEditor
+            beam={state.beam}
+            onChange={(beam) => {
+              setActivePresetId('');
+              setState((prev) => ({ ...prev, beam }));
+            }}
+          />
         </>
       )}
 

@@ -381,6 +381,12 @@ export function solveBeamEquilibrium(b: SimpleBeamState): BeamResult {
     },
   ];
 
+  // Слагаемые суммы моментов всех нагрузок относительно A
+  const momentTerms = [
+    ...equivForces.map((f) => `${fmtNum(f.fy, 3)} \\cdot ${fmtNum(f.x - b.xA, 3)}`),
+    ...b.moments.map((m) => fmtNum(m.M, 3)),
+  ].map((term) => (term.startsWith('-') ? `(${term})` : term));
+
   const steps: StepBlock[] = [
     {
       title: 'Приведение распределённых нагрузок к равнодействующим',
@@ -399,8 +405,9 @@ export function solveBeamEquilibrium(b: SimpleBeamState): BeamResult {
         b.kind === 'simple'
           ? 'Для двухопорной балки составляем ΣX = 0, ΣM_A = 0 и ΣY = 0.'
           : 'Для консольной балки с жёсткой заделкой A находим X_A, Y_A и опорный момент M_A.',
-      formulas:
-        b.kind === 'simple'
+      formulas: [
+        `\\sum M_A^{\\text{нагр}} = ${momentTerms.join(' + ') || '0'} = ${fmtNum(sumMLoadA, 3)}\\;\\text{кН}\\cdot\\text{м}`,
+        ...(b.kind === 'simple'
           ? [
               `\\sum X = 0 \\implies X_A = ${fmtNum(XA, 3)}\\;\\text{кН}`,
               `\\sum M_A = 0 \\implies R_B = \\frac{-(${fmtNum(sumMLoadA, 3)})}{${fmtNum(b.xB - b.xA, 2)}} = ${fmtNum(YB, 3)}\\;\\text{кН}`,
@@ -410,7 +417,8 @@ export function solveBeamEquilibrium(b: SimpleBeamState): BeamResult {
               `\\sum X = 0 \\implies X_A = ${fmtNum(XA, 3)}\\;\\text{кН}`,
               `\\sum Y = 0 \\implies Y_A = ${fmtNum(YA, 3)}\\;\\text{кН}`,
               `\\sum M_A = 0 \\implies M_A = ${fmtNum(MA, 3)}\\;\\text{кН}\\cdot\\text{м}`,
-            ],
+            ]),
+      ],
     },
     {
       title: 'Проверка по 3 формам уравнений равновесия (§6)',

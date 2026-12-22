@@ -3,7 +3,6 @@ import {
   SteppedRodProblemInput,
   TorsionShaftProblemInput,
 } from '../types/mechanics';
-import { CompositePartInput } from '../core/solver/rodAndShaftSolver';
 import { FrameProblemInput } from '@/types/frame';
 export interface BeamPresetItem {
   id: string;
@@ -189,38 +188,24 @@ export const DEFAULT_TORSION_PRESET: TorsionShaftProblemInput = {
   ],
 };
 
-export const DEFAULT_COMPOSITE_SECTION_PRESET: CompositePartInput[] = [
-  {
-    id: 'part-1',
-    label: '1 — Лист 200×20 мм',
-    A_cm2: 40.0,
-    z_c_cm: 16.3,
-    y_c_cm: 31.0,
-    Iz_own_cm4: 13.3,
-    Iy_own_cm4: 1333.0,
-    Izy_own_cm4: 0,
-  },
-  {
-    id: 'part-2',
-    label: '2 — Швеллер №30 (ГОСТ 8240-89)',
-    A_cm2: 40.5,
-    z_c_cm: 8.82,
-    y_c_cm: 15.0,
-    Iz_own_cm4: 5810.0,
-    Iy_own_cm4: 327.0,
-    Izy_own_cm4: 0,
-  },
-  {
-    id: 'part-3',
-    label: '3 — Неравнополочный уголок 100×63×10 (ГОСТ 8510-86)',
-    A_cm2: 15.5,
-    z_c_cm: 4.72,
-    y_c_cm: 3.4,
-    Iz_own_cm4: 154.0,
-    Iy_own_cm4: 47.1,
-    Izy_own_cm4: 49.0,
-  },
-];
+// Пример проектного расчета из учебника (Хохлов и др., §4.7), d округлен вверх до 65 мм
+export const TEXTBOOK_TORSION_PRESET: TorsionShaftProblemInput = {
+  fixedEnd: 'left',
+  allowableShearStress_MPa: 70,
+  allowableTwistDegPerMeter: 2.0,
+  segments: [
+    { id: 'tb-1', label: 'AB', length_m: 0.1, G_MPa: 8e4, section: { type: 'solid_circle', D_mm: 65 } },
+    { id: 'tb-2', label: 'BC', length_m: 0.2, G_MPa: 8e4, section: { type: 'solid_circle', D_mm: 65 } },
+    { id: 'tb-3', label: 'CK', length_m: 0.2, G_MPa: 8e4, section: { type: 'solid_circle', D_mm: 65 } },
+    { id: 'tb-4', label: 'KL', length_m: 0.1, G_MPa: 8e4, section: { type: 'solid_circle', D_mm: 65 } },
+  ],
+  moments: [
+    { id: 'tb-m1', label: 'M_1', x_m: 0.1, moment_kNm: 2.5 },
+    { id: 'tb-m2', label: 'M_2', x_m: 0.3, moment_kNm: 1.5 },
+    { id: 'tb-m3', label: 'M_3', x_m: 0.5, moment_kNm: -1.0 },
+  ],
+};
+
 export interface FramePresetItem {
   id: string;
   title: string;

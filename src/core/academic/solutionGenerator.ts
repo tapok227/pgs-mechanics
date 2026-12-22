@@ -8,6 +8,7 @@ import {
 import {
   SteppedRodSolverOutput,
   TorsionSolverOutput,
+  computeTorsionSectionProps,
 } from '../solver/rodAndShaftSolver';
 import { FrameProblemInput, FrameSolverOutput } from '../../types/frame';
 import { GOST_8239_IBEAMS } from '../solver/beamSolver';
@@ -588,30 +589,81 @@ export function generateTorsionAcademicSteps(
   const steps: AcademicFormulaStep[] = [
     {
       label: '1. Реактивный момент в жесткой заделке из условия равновесия ∑M_x = 0:',
-      katex: `\\sum M_x = 0 \\implies M_{\\text{зад}} = ${fmtNum(output.reactionMomentWall_kNm)}\\text{ кН}\\cdot\\text{м}.`,
+      katex: `\\sum M_x = 0 \\implies M_{\\text{зад}} = -\\sum M_i = ${fmtNum(
+        output.reactionMomentWall_kNm
+      )}\\text{ кН}\\cdot\\text{м}.`,
+      note: `Положительный внешний момент направлен против часовой стрелки, если смотреть на вал с правого торца. На участке ${
+        input.fixedEnd === 'left'
+          ? 'M_к равен сумме моментов правее сечения (со стороны свободного конца).'
+          : 'M_к равен сумме моментов левее сечения (со стороны свободного конца), взятой с обратным знаком.'
+      }`,
     },
   ];
 
   output.segments.forEach((seg, idx) => {
     const i = idx + 1;
+    const section = input.segments[seg.sourceIndex].section;
+    const props = computeTorsionSectionProps(section);
+    let geometry: string;
+    if (section.type === 'solid_circle') {
+      const d = fmtNum(section.D_mm / 10);
+      geometry = `I_{p,${i}} &= \\frac{\\pi D^4}{32} = \\frac{\\pi\\cdot ${d}^4}{32} = ${fmtNum(seg.Ip_cm4)}\\text{ см}^4; \\quad W_{p,${i}} = \\frac{\\pi D^3}{16} = ${fmtNum(seg.Wp_cm3)}\\text{ см}^3`;
+    } else if (section.type === 'hollow_circle') {
+      const c = fmtNum(section.d_mm / section.D_mm);
+      geometry = `I_{p,${i}} &= \\frac{\\pi D^4}{32}(1 - c^4) = ${fmtNum(seg.Ip_cm4)}\\text{ см}^4; \\quad W_{p,${i}} = \\frac{\\pi D^3}{16}(1 - c^4) = ${fmtNum(seg.Wp_cm3)}\\text{ см}^3, \\quad c = d/D = ${c}`;
+    } else {
+      geometry = `\\frac{h}{b} &= ${fmtNum(props.ratio ?? 1)}, \\; \\alpha = ${fmtNum(props.alpha ?? 0)}, \\; \\beta = ${fmtNum(props.beta ?? 0)}; \\\\
+        I_{p,${i}} &= \\alpha h b^3 = ${fmtNum(seg.Ip_cm4)}\\text{ см}^4; \\quad W_{p,${i}} = \\beta h b^2 = ${fmtNum(seg.Wp_cm3)}\\text{ см}^3`;
+    }
+
     steps.push({
       label: `2.${i}. Участок вала №${i} (x ∈ [${fmtNum(seg.xStart_m)}; ${fmtNum(
         seg.xEnd_m
       )}] м, длина l_${i} = ${fmtNum(seg.length_m)} м):`,
       katex: `\\begin{aligned}
-        M_{k,${i}} &= ${fmtNum(seg.Mk_kNm)}\\text{ кН}\\cdot\\text{м}; \\quad I_{p,${i}} = ${fmtNum(
-          seg.Ip_cm4,
-          3
-        )}\\text{ см}^4; \\quad W_{p,${i}} = ${fmtNum(seg.Wp_cm3, 3)}\\text{ см}^3; \\\\
+        M_{k,${i}} &= ${fmtNum(seg.Mk_kNm)}\\text{ кН}\\cdot\\text{м}; \\\\
+        ${geometry}; \\\\
         \\tau_{\\max,${i}} &= \\frac{|M_{k,${i}}|}{W_{p,${i}}} = \\frac{${fmtNum(
           Math.abs(seg.Mk_kNm) * 1000
-        )}}{${fmtNum(seg.Wp_cm3, 3)}} = \\mathbf{${fmtNum(seg.tauMax_MPa)}\\text{ МПа}}; \\\\
-        \\varphi_${i} &= \\text{от } ${fmtNum(seg.phiStart_deg, 3)}^\\circ \\text{ до } \\mathbf{${fmtNum(
-          seg.phiEnd_deg,
-          3
+        )}}{${fmtNum(seg.Wp_cm3)}} = \\mathbf{${fmtNum(seg.tauMax_MPa)}\\text{ МПа}}; \\\\
+        \\theta_${i} &= \\frac{|M_{k,${i}}|}{G I_{p,${i}}} = ${fmtNum(seg.thetaDegPerM)}\\text{ град/м}; \\\\
+        \\varphi_${i} &= \\text{от } ${fmtNum(seg.phiStart_deg)}^\\circ \\text{ до } \\mathbf{${fmtNum(
+          seg.phiEnd_deg
         )}^\\circ}.
       \\end{aligned}`,
     });
+  });
+
+  steps.push({
+    label: '3. Проверка прочности по касательным напряжениям:',
+    katex: `\\tau_{\\max} = ${fmtNum(output.maxShearStress_MPa, 2)}\\text{ МПа} ${
+      output.isStrengthOk ? '\\le' : '>'
+    } [\\tau] = ${fmtNum(input.allowableShearStress_MPa)}\\text{ МПа}.`,
+    note: output.isStrengthOk ? 'Прочность обеспечена.' : 'Прочность НЕ обеспечена.',
+  });
+
+  if (input.allowableTwistDegPerMeter) {
+    steps.push({
+      label: '4. Проверка жесткости по относительному углу закручивания:',
+      katex: `\\theta_{\\max} = ${fmtNum(output.maxThetaDegPerM)}\\text{ град/м} ${
+        output.isStiffnessOk ? '\\le' : '>'
+      } [\\theta] = ${fmtNum(input.allowableTwistDegPerMeter)}\\text{ град/м}.`,
+      note: output.isStiffnessOk ? 'Жесткость обеспечена.' : 'Жесткость НЕ обеспечена.',
+    });
+  }
+
+  const dStiff = output.requiredDiameterStiffness_mm;
+  steps.push({
+    label: '5. Подбор сплошного круглого вала постоянного диаметра по наибольшему моменту:',
+    katex: `d_{\\tau} \\ge \\sqrt[3]{\\frac{16 |M_k|_{\\max}}{\\pi [\\tau]}} = ${fmtNum(
+      output.requiredDiameterStrength_mm,
+      1
+    )}\\text{ мм}${
+      dStiff === undefined
+        ? ''
+        : `; \\quad d_{\\theta} \\ge \\sqrt[4]{\\frac{32 |M_k|_{\\max}}{\\pi G [\\theta]}} = ${fmtNum(dStiff, 1)}\\text{ мм}`
+    }.`,
+    note: `Принимают не менее ${Math.ceil(Math.max(output.requiredDiameterStrength_mm, dStiff ?? 0))} мм.`,
   });
 
   return steps;
