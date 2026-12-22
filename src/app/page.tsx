@@ -264,46 +264,6 @@ export default function HomePage() {
           })}
         </div>
       </section>
-
-      {/* Карта готовности этапов */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-700">
-          План разработки портала (6 этапов)
-        </h2>
-        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            { stage: 'Чат 1', title: 'Каркас, мат-движок и Сопромат', status: 'Готово', done: true },
-            { stage: 'Чат 2', title: 'Статика — 7 решебников', status: 'Готово', done: true },
-            { stage: 'Чат 3', title: 'Кинематика — 4 решебника', status: 'Готово', done: true },
-            { stage: 'Чат 4', title: 'Динамика ч.1 — 4 решебника', status: 'Готово', done: true },
-            { stage: 'Чат 5', title: 'Динамика ч.2 — 3 решебника', status: 'Готово', done: true },
-            { stage: 'Чат 6', title: 'Теория (24 главы) + печать A4', status: 'Готово', done: true },
-          ].map((s) => (
-            <div
-              key={s.stage}
-              className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
-                s.done
-                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
-                  : 'border-slate-200 bg-slate-50 text-slate-700'
-              }`}
-            >
-              <div className="min-w-0">
-                <span className="font-extrabold">{s.stage}:</span>{' '}
-                <span className="font-medium"><MathText>{s.title}</MathText></span>
-              </div>
-              <span
-                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                  s.done
-                    ? 'bg-emerald-200/70 text-emerald-900'
-                    : 'bg-slate-200/80 text-slate-600'
-                }`}
-              ><MathText>
-                {s.status}
-              </MathText></span>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

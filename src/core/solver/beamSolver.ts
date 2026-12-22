@@ -37,10 +37,13 @@ export const GOST_8239_IBEAMS: GostIBeamEntry[] = [
   { number: '24', h_mm: 240, b_mm: 115, A_cm2: 34.8, Iz_cm4: 3460, Wz_cm3: 289.0, Iy_cm4: 198.0 },
   { number: '27', h_mm: 270, b_mm: 125, A_cm2: 40.2, Iz_cm4: 5010, Wz_cm3: 371.0, Iy_cm4: 260.0 },
   { number: '30', h_mm: 300, b_mm: 135, A_cm2: 46.5, Iz_cm4: 7080, Wz_cm3: 472.0, Iy_cm4: 337.0 },
+  { number: '33', h_mm: 330, b_mm: 140, A_cm2: 53.8, Iz_cm4: 9840, Wz_cm3: 597.0, Iy_cm4: 419.0 },
   { number: '36', h_mm: 360, b_mm: 145, A_cm2: 61.9, Iz_cm4: 13380, Wz_cm3: 743.0, Iy_cm4: 516.0 },
   { number: '40', h_mm: 400, b_mm: 155, A_cm2: 72.6, Iz_cm4: 19062, Wz_cm3: 953.0, Iy_cm4: 667.0 },
-  { number: '45', h_mm: 450, b_mm: 160, A_cm2: 83.0, Iz_cm4: 27696, Wz_cm3: 1231.0, Iy_cm4: 808.0 },
+  { number: '45', h_mm: 450, b_mm: 160, A_cm2: 84.7, Iz_cm4: 27696, Wz_cm3: 1231.0, Iy_cm4: 808.0 },
   { number: '50', h_mm: 500, b_mm: 170, A_cm2: 100.0, Iz_cm4: 39727, Wz_cm3: 1589.0, Iy_cm4: 1043.0 },
+  { number: '55', h_mm: 550, b_mm: 180, A_cm2: 118.0, Iz_cm4: 55962, Wz_cm3: 2035.0, Iy_cm4: 1356.0 },
+  { number: '60', h_mm: 600, b_mm: 190, A_cm2: 138.0, Iz_cm4: 76806, Wz_cm3: 2560.0, Iy_cm4: 1725.0 },
 ];
 
 // ============================================================================

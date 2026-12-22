@@ -51,10 +51,10 @@ export const FRICTION_PRESETS: FrictionPreset[] = [
     id: 'incline-rest',
     label: 'Наклонная плоскость 25° (покой)',
     badge: '§9.1',
-    description: 'Тело 20 кг на плоскости 25° с f = 0.45 удерживается без внешней силы.',
+    description: 'Тело 20 кг на плоскости 25° с f = 0.5 удерживается без внешней силы.',
     value: {
       mode: 'incline',
-      incline: { mass: 20, alphaDeg: 25, pullP: 0, betaDeg: 0, fStatic: 0.45, fKinetic: 0.35 },
+      incline: { mass: 20, alphaDeg: 25, pullP: 0, betaDeg: 0, fStatic: 0.5, fKinetic: 0.35 },
       tipping: { weightG: 500, widthB: 0.6, heightH: 1.4, forceP: 180, armH: 1.0, fStatic: 0.4 },
       rolling: { weightG: 10000, radiusR: 0.25, deltaMm: 0.05, fStatic: 0.15, alphaDeg: 0, pullP: 3 },
     },

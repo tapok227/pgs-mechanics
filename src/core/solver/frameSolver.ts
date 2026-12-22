@@ -469,17 +469,17 @@ export function solveFrameProblem(input: FrameProblemInput): FrameSolverOutput {
     }
   }
 
+  const unstable = (): FrameSolverOutput => ({
+    isStable: false,
+    errorMessage: 'Система геометрически изменяема или мгновенно изменяема (проверьте опоры и шарниры).',
+    reactions: [],
+    elementResults: [],
+    maxAbs: { N_kN: 0, Q_kN: 0, M_kNm: 0 },
+    equilibriumCheck: { sumFx_residual: 0, sumFy_residual: 0, sumM0_residual: 0 },
+  });
+
   const U = solveLinearSystem(KGlobal, FGlobal);
-  if (!U) {
-    return {
-      isStable: false,
-      errorMessage: 'Система геометрически изменяема или мгновенно изменяема (проверьте опоры и шарниры).',
-      reactions: [],
-      elementResults: [],
-      maxAbs: { N_kN: 0, Q_kN: 0, M_kNm: 0 },
-      equilibriumCheck: { sumFx_residual: 0, sumFy_residual: 0, sumM0_residual: 0 },
-    };
-  }
+  if (!U) return unstable();
 
   // 6. Вычисление опорных реакций: R = K_orig * U - F_orig
   const reactions: FrameReactionResult[] = [];
@@ -623,6 +623,15 @@ export function solveFrameProblem(input: FrameProblemInput): FrameSolverOutput {
     sumFy += r.Ry_kN;
     sumM0 += r.M_kNm + r.x * r.Ry_kN - r.y * r.Rx_kN;
   }
+
+  // У механизма из-за округлений матрица может не выглядеть вырожденной, и тогда реакции
+  // получаются случайными. Их выдает невыполненное равновесие.
+  const loadScale = FOrig.reduce((acc, f) => acc + Math.abs(f), 0);
+  const tolerance = 0.05 + 1e-3 * loadScale;
+  const armScale = Math.max(1, ...subNodes.map((n) => Math.hypot(n.x, n.y)));
+  const balanced =
+    Math.abs(sumFx) <= tolerance && Math.abs(sumFy) <= tolerance && Math.abs(sumM0) <= tolerance * armScale;
+  if (!balanced) return unstable();
 
   return {
     isStable: true,
