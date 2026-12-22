@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
@@ -58,10 +60,13 @@ function fitToLength(beam: SimpleBeamState, L: number): SimpleBeamState {
 }
 
 export default function EquilibriumSystemsPage() {
-  const [activePresetId, setActivePresetId] = useState(EQUILIBRIUM_PRESETS[0].id);
-  const [state, setState] = useState<EquilibriumState>(() =>
-    structuredClone(EQUILIBRIUM_PRESETS[0].value)
+  const scheme = useScheme<EquilibriumState>(
+    'equilibrium-systems',
+    () => structuredClone(EQUILIBRIUM_PRESETS[0].value),
+    EQUILIBRIUM_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(EQUILIBRIUM_PRESETS, state);
 
   const beamRes = useMemo(() => solveBeamEquilibrium(state.beam), [state.beam]);
   const compRes = useMemo(() => solveCompound(state.compound), [state.compound]);
@@ -90,10 +95,11 @@ export default function EquilibriumSystemsPage() {
         presets={EQUILIBRIUM_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <div className="flex flex-wrap gap-2">
@@ -108,7 +114,6 @@ export default function EquilibriumSystemsPage() {
               key={t.id}
               type="button"
               onClick={() => {
-                setActivePresetId('');
                 setState((prev) => ({ ...prev, mode: t.id }));
               }}
               className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
@@ -299,7 +304,6 @@ export default function EquilibriumSystemsPage() {
           <BeamLoadsEditor
             beam={state.beam}
             onChange={(beam) => {
-              setActivePresetId('');
               setState((prev) => ({ ...prev, beam }));
             }}
           />

@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
   AcademicStepCard,
@@ -26,10 +28,13 @@ const solverMeta = SOLVERS.find((s) => s.id === 'friction')!;
 const sectionMeta = getSectionMeta('statics');
 
 export default function FrictionPage() {
-  const [activePresetId, setActivePresetId] = useState(FRICTION_PRESETS[0].id);
-  const [state, setState] = useState<FrictionState>(() =>
-    structuredClone(FRICTION_PRESETS[0].value)
+  const scheme = useScheme<FrictionState>(
+    'friction',
+    () => structuredClone(FRICTION_PRESETS[0].value),
+    FRICTION_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(FRICTION_PRESETS, state);
 
   const inclineRes = useMemo(() => solveInclineFriction(state.incline), [state.incline]);
   const tippingRes = useMemo(() => solveTippingFriction(state.tipping), [state.tipping]);
@@ -55,10 +60,11 @@ export default function FrictionPage() {
         presets={FRICTION_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <div className="flex flex-wrap gap-2 print:hidden">
         {(
@@ -72,7 +78,6 @@ export default function FrictionPage() {
             key={tab.id}
             type="button"
             onClick={() => {
-              setActivePresetId('');
               setState((prev) => ({ ...prev, mode: tab.id }));
             }}
             className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition ${

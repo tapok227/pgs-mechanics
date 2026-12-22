@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -58,15 +60,17 @@ function buildCoilPathVertical(y1: number, y2: number, x: number, coils = 8, amp
 }
 
 export default function HarmonicOscillationsPage() {
-  const [activePresetId, setActivePresetId] = useState(HARMONIC_OSC_PRESETS[0].id);
-  const [state, setState] = useState<HarmonicOscState>(() =>
-    structuredClone(HARMONIC_OSC_PRESETS[0].value)
+  const scheme = useScheme<HarmonicOscState>(
+    'harmonic-oscillations',
+    () => structuredClone(HARMONIC_OSC_PRESETS[0].value),
+    HARMONIC_OSC_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(HARMONIC_OSC_PRESETS, state);
 
   const result = useMemo(() => solveHarmonicOscillations(state), [state]);
 
   const setField = <K extends keyof HarmonicOscState>(key: K, val: HarmonicOscState[K]) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -83,10 +87,11 @@ export default function HarmonicOscillationsPage() {
         presets={HARMONIC_OSC_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       {/* Параметры */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs md:p-5">

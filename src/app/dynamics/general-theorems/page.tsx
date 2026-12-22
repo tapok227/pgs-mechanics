@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -42,15 +44,17 @@ const MODES: { id: GeneralTheoremMode; label: string }[] = [
 ];
 
 export default function GeneralTheoremsPage() {
-  const [activePresetId, setActivePresetId] = useState(GENERAL_THEOREMS_PRESETS[0].id);
-  const [state, setState] = useState<GeneralTheoremsState>(() =>
-    structuredClone(GENERAL_THEOREMS_PRESETS[0].value)
+  const scheme = useScheme<GeneralTheoremsState>(
+    'general-theorems',
+    () => structuredClone(GENERAL_THEOREMS_PRESETS[0].value),
+    GENERAL_THEOREMS_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(GENERAL_THEOREMS_PRESETS, state);
 
   const result = useMemo(() => solveGeneralTheorems(state), [state]);
 
   const patch = <K extends keyof GeneralTheoremsState>(key: K, val: GeneralTheoremsState[K]) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -86,10 +90,11 @@ export default function GeneralTheoremsPage() {
         presets={GENERAL_THEOREMS_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       {/* Mode tabs */}
       <div className="flex flex-wrap gap-2 print:hidden">

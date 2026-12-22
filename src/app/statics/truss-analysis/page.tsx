@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
   AcademicStepCard,
@@ -31,11 +33,27 @@ import { MathText, SvgMathText } from '@/components/ui/MathText';
 const solverMeta = SOLVERS.find((s) => s.id === 'truss-analysis')!;
 const sectionMeta = getSectionMeta('statics');
 
+/** То, что в ферме редактируется и сохраняется */
+interface TrussScheme {
+  nodes: TrussNode[];
+  members: TrussMember[];
+  cuts: RitterCut[];
+}
+
+const SCHEMES = TRUSS_PRESETS.map((p) => ({
+  id: p.id,
+  value: { nodes: p.nodes, members: p.members, cuts: p.ritterCuts },
+}));
+const EXAMPLES: TrussScheme[] = SCHEMES.map((s) => s.value);
+
 export default function TrussAnalysisPage() {
-  const [activePresetId, setActivePresetId] = useState(TRUSS_PRESETS[0].id);
-  const [nodes, setNodes] = useState<TrussNode[]>(() => structuredClone(TRUSS_PRESETS[0].nodes));
-  const [members, setMembers] = useState<TrussMember[]>(() => structuredClone(TRUSS_PRESETS[0].members));
-  const [cuts, setCuts] = useState<RitterCut[]>(() => structuredClone(TRUSS_PRESETS[0].ritterCuts));
+  const scheme = useScheme<TrussScheme>(
+    'truss-analysis',
+    () => structuredClone(EXAMPLES[0]),
+    EXAMPLES
+  );
+  const { nodes, members, cuts } = scheme.data;
+  const activePresetId = findPresetId(SCHEMES, scheme.data);
 
   const result = useMemo(() => solveTruss(nodes, members, cuts), [nodes, members, cuts]);
 
@@ -76,12 +94,12 @@ export default function TrussAnalysisPage() {
         }))}
         activeId={activePresetId}
         onSelect={(item) => {
-          setActivePresetId(item.id);
-          setNodes(structuredClone(item.value.nodes));
-          setMembers(structuredClone(item.value.members));
-          setCuts(structuredClone(item.value.ritterCuts));
+          const { nodes, members, ritterCuts: cuts } = item.value;
+          scheme.set(structuredClone({ nodes, members, cuts }));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <MetricGrid>
         <MetricCard
@@ -231,12 +249,7 @@ export default function TrussAnalysisPage() {
         nodes={nodes}
         members={members}
         cuts={cuts}
-        onChange={(next) => {
-          setActivePresetId('');
-          if (next.nodes) setNodes(next.nodes);
-          if (next.members) setMembers(next.members);
-          if (next.cuts) setCuts(next.cuts);
-        }}
+        onChange={(next) => scheme.set((prev) => ({ ...prev, ...next }))}
       />
 
       {result.ritterErrors.length > 0 && (

@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -127,15 +129,17 @@ const PhasePortraitSvg: React.FC<{
 };
 
 export default function DynamicsMainTasksPage() {
-  const [activePresetId, setActivePresetId] = useState(DYNAMICS_MAIN_PRESETS[0].id);
-  const [state, setState] = useState<DynamicsMainState>(() =>
-    structuredClone(DYNAMICS_MAIN_PRESETS[0].value)
+  const scheme = useScheme<DynamicsMainState>(
+    'dynamics-main-tasks',
+    () => structuredClone(DYNAMICS_MAIN_PRESETS[0].value),
+    DYNAMICS_MAIN_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(DYNAMICS_MAIN_PRESETS, state);
 
   const result = useMemo(() => solveDynamicsMainTasks(state), [state]);
 
   const setField = <K extends keyof DynamicsMainState>(key: K, val: DynamicsMainState[K]) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -186,10 +190,11 @@ export default function DynamicsMainTasksPage() {
         presets={DYNAMICS_MAIN_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       {/* Переключатель режимов */}
       <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-xs">

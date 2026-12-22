@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { Info } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -32,10 +34,13 @@ const solverMeta = SOLVERS.find((s) => s.id === 'compound-motion')!;
 const sectionMeta = getSectionMeta('kinematics');
 
 export default function CompoundMotionPage() {
-  const [activePresetId, setActivePresetId] = useState(COMPOUND_MOTION_PRESETS[0].id);
-  const [state, setState] = useState<CompoundMotionState>(() =>
-    structuredClone(COMPOUND_MOTION_PRESETS[0].value)
+  const scheme = useScheme<CompoundMotionState>(
+    'compound-motion',
+    () => structuredClone(COMPOUND_MOTION_PRESETS[0].value),
+    COMPOUND_MOTION_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(COMPOUND_MOTION_PRESETS, state);
 
   const result = useMemo(() => solveCompoundMotion(state), [state]);
 
@@ -43,12 +48,10 @@ export default function CompoundMotionPage() {
     k: K,
     v: CompoundMotionState['planar'][K]
   ) => {
-    setActivePresetId('');
     setState((p) => ({ ...p, planar: { ...p.planar, [k]: v } }));
   };
 
   const setSpatial = (vecKey: keyof CompoundMotionState['spatial'], axis: keyof Vec3, v: number) => {
-    setActivePresetId('');
     setState((p) => ({
       ...p,
       spatial: { ...p.spatial, [vecKey]: { ...p.spatial[vecKey], [axis]: v } },
@@ -68,10 +71,11 @@ export default function CompoundMotionPage() {
         presets={COMPOUND_MOTION_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <div className="flex flex-wrap gap-2 print:hidden">
         {(
@@ -84,7 +88,6 @@ export default function CompoundMotionPage() {
             key={tab.id}
             type="button"
             onClick={() => {
-              setActivePresetId('');
               setState((p) => ({ ...p, mode: tab.id }));
             }}
             className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition ${

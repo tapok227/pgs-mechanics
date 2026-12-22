@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { Plus, Trash2 } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -27,17 +29,18 @@ const solverMeta = SOLVERS.find((s) => s.id === 'moments-varignon')!;
 const sectionMeta = getSectionMeta('statics');
 
 export default function MomentsVarignonPage() {
-  const [activePresetId, setActivePresetId] = useState(MOMENTS_PRESETS[0].id);
-  const [state, setState] = useState<MomentsVarignonState>(() =>
-    structuredClone(MOMENTS_PRESETS[0].value)
+  const scheme = useScheme<MomentsVarignonState>(
+    'moments-varignon',
+    () => structuredClone(MOMENTS_PRESETS[0].value),
+    MOMENTS_PRESETS.map((p) => p.value)
   );
-  const counterRef = useRef(10);
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(MOMENTS_PRESETS, state);
 
   const result = useMemo(() => solveMomentsVarignon(state), [state]);
   const is3D = state.mode === '3d';
 
   const updateForce = (id: string, patch: Partial<MomentForceItem>) => {
-    setActivePresetId('');
     setState((prev) => ({
       ...prev,
       forces: prev.forces.map((f) => (f.id === id ? { ...f, ...patch } : f)),
@@ -45,14 +48,12 @@ export default function MomentsVarignonPage() {
   };
 
   const addForce = () => {
-    counterRef.current += 1;
-    setActivePresetId('');
     setState((prev) => ({
       ...prev,
       forces: [
         ...prev.forces,
         {
-          id: `mf-${counterRef.current}`,
+          id: `mf-${Date.now()}`,
           label: `F${prev.forces.length + 1}`,
           x: 2,
           y: 1,
@@ -66,7 +67,6 @@ export default function MomentsVarignonPage() {
   };
 
   const removeForce = (id: string) => {
-    setActivePresetId('');
     setState((prev) => ({
       ...prev,
       forces: prev.forces.length > 1 ? prev.forces.filter((f) => f.id !== id) : prev.forces,
@@ -116,10 +116,11 @@ export default function MomentsVarignonPage() {
         presets={MOMENTS_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <MetricGrid>
         <MetricCard
@@ -163,7 +164,6 @@ export default function MomentsVarignonPage() {
                   key={m}
                   type="button"
                   onClick={() => {
-                    setActivePresetId('');
                     setState((prev) => ({ ...prev, mode: m }));
                   }}
                   className={`rounded-md px-2.5 py-1 ${

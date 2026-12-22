@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { Plus, Trash2 } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -32,18 +34,19 @@ const solverMeta = SOLVERS.find((s) => s.id === 'convergent-forces')!;
 const sectionMeta = getSectionMeta('statics');
 
 export default function ConvergentForcesPage() {
-  const [activePresetId, setActivePresetId] = useState(CONVERGENT_PRESETS[0].id);
-  const [state, setState] = useState<ConvergentForcesState>(() =>
-    structuredClone(CONVERGENT_PRESETS[0].value)
+  const scheme = useScheme<ConvergentForcesState>(
+    'convergent-forces',
+    () => structuredClone(CONVERGENT_PRESETS[0].value),
+    CONVERGENT_PRESETS.map((p) => p.value)
   );
-  const counterRef = useRef(10);
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(CONVERGENT_PRESETS, state);
 
   const result = useMemo(() => solveConvergentForces(state), [state]);
   const is3D = state.mode === '3d';
   const usePolar = !is3D && state.inputMode === 'polar';
 
   const updateForce = (id: string, patch: Partial<ConvergentForceItem>) => {
-    setActivePresetId('');
     setState((prev) => ({
       ...prev,
       forces: prev.forces.map((f) => (f.id === id ? { ...f, ...patch } : f)),
@@ -51,9 +54,7 @@ export default function ConvergentForcesPage() {
   };
 
   const addForce = () => {
-    counterRef.current += 1;
-    const idx = counterRef.current;
-    setActivePresetId('');
+    const idx = Date.now();
     setState((prev) => ({
       ...prev,
       forces: [
@@ -72,7 +73,6 @@ export default function ConvergentForcesPage() {
   };
 
   const removeForce = (id: string) => {
-    setActivePresetId('');
     setState((prev) => ({
       ...prev,
       forces: prev.forces.length > 1 ? prev.forces.filter((f) => f.id !== id) : prev.forces,
@@ -137,10 +137,11 @@ export default function ConvergentForcesPage() {
         presets={CONVERGENT_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <MetricGrid>
         <MetricCard
@@ -191,7 +192,6 @@ export default function ConvergentForcesPage() {
                   key={m}
                   type="button"
                   onClick={() => {
-                    setActivePresetId('');
                     setState((prev) => ({
                       ...prev,
                       mode: m,

@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -27,15 +29,17 @@ const solverMeta = SOLVERS.find((s) => s.id === 'planar-motion')!;
 const sectionMeta = getSectionMeta('kinematics');
 
 export default function PlanarMotionPage() {
-  const [activePresetId, setActivePresetId] = useState(PLANAR_MOTION_PRESETS[0].id);
-  const [state, setState] = useState<PlanarMotionState>(() =>
-    structuredClone(PLANAR_MOTION_PRESETS[0].value)
+  const scheme = useScheme<PlanarMotionState>(
+    'planar-motion',
+    () => structuredClone(PLANAR_MOTION_PRESETS[0].value),
+    PLANAR_MOTION_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(PLANAR_MOTION_PRESETS, state);
 
   const result = useMemo(() => solvePlanarMotion(state), [state]);
 
   const setCase = (c: McsCase) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, mode: 'mcs', mcsCase: c }));
   };
 
@@ -52,16 +56,16 @@ export default function PlanarMotionPage() {
         presets={PLANAR_MOTION_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <div className="flex flex-wrap gap-2 print:hidden">
         <button
           type="button"
           onClick={() => {
-            setActivePresetId('');
             setState((p) => ({ ...p, mode: 'mcs' }));
           }}
           className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition ${
@@ -75,7 +79,6 @@ export default function PlanarMotionPage() {
         <button
           type="button"
           onClick={() => {
-            setActivePresetId('');
             setState((p) => ({ ...p, mode: 'mcu' }));
           }}
           className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition ${
@@ -206,7 +209,6 @@ export default function PlanarMotionPage() {
                     step="0.5"
                     value={state.case1[f.k]}
                     onChange={(e) => {
-                      setActivePresetId('');
                       setState((p) => ({
                         ...p,
                         case1: { ...p.case1, [f.k]: Number(e.target.value) || 0 },
@@ -236,7 +238,6 @@ export default function PlanarMotionPage() {
                     step="0.5"
                     value={state.case2[f.k]}
                     onChange={(e) => {
-                      setActivePresetId('');
                       setState((p) => ({
                         ...p,
                         case2: { ...p.case2, [f.k]: Number(e.target.value) || 0 },
@@ -265,7 +266,6 @@ export default function PlanarMotionPage() {
                     step="1"
                     value={state.case3[f.k]}
                     onChange={(e) => {
-                      setActivePresetId('');
                       setState((p) => ({
                         ...p,
                         case3: { ...p.case3, [f.k]: Number(e.target.value) || 0 },
@@ -295,7 +295,6 @@ export default function PlanarMotionPage() {
                     step="0.5"
                     value={state.case4[f.k]}
                     onChange={(e) => {
-                      setActivePresetId('');
                       setState((p) => ({
                         ...p,
                         case4: { ...p.case4, [f.k]: Number(e.target.value) || 0 },
@@ -323,7 +322,6 @@ export default function PlanarMotionPage() {
                     type="text"
                     value={state.case5[f.k]}
                     onChange={(e) => {
-                      setActivePresetId('');
                       setState((p) => ({
                         ...p,
                         case5: { ...p.case5, [f.k]: e.target.value },
@@ -348,7 +346,6 @@ export default function PlanarMotionPage() {
                       step="0.2"
                       value={state.case5[f.k]}
                       onChange={(e) => {
-                        setActivePresetId('');
                         setState((p) => ({
                           ...p,
                           case5: { ...p.case5, [f.k]: Number(e.target.value) || 0 },
@@ -383,7 +380,6 @@ export default function PlanarMotionPage() {
                     step="0.5"
                     value={state.mcu[f.k]}
                     onChange={(e) => {
-                      setActivePresetId('');
                       setState((p) => ({
                         ...p,
                         mcu: { ...p.mcu, [f.k]: Number(e.target.value) || 0 },

@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -188,15 +190,17 @@ function WorkItemsEditor({
 }
 
 export default function WorkEnergyPage() {
-  const [activePresetId, setActivePresetId] = useState(WORK_ENERGY_PRESETS[0].id);
-  const [state, setState] = useState<WorkEnergyState>(() =>
-    structuredClone(WORK_ENERGY_PRESETS[0].value)
+  const scheme = useScheme<WorkEnergyState>(
+    'work-energy',
+    () => structuredClone(WORK_ENERGY_PRESETS[0].value),
+    WORK_ENERGY_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(WORK_ENERGY_PRESETS, state);
 
   const result = useMemo(() => solveWorkEnergy(state), [state]);
 
   const patch = <K extends keyof WorkEnergyState>(key: K, val: WorkEnergyState[K]) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -213,10 +217,11 @@ export default function WorkEnergyPage() {
         presets={WORK_ENERGY_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <div className="flex flex-wrap gap-2 print:hidden">
         {MODES.map((m) => (

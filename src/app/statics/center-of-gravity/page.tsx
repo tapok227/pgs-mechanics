@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { Plus, Trash2 } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -29,9 +31,13 @@ const solverMeta = SOLVERS.find((s) => s.id === 'center-of-gravity')!;
 const sectionMeta = getSectionMeta('statics');
 
 export default function CenterOfGravityPage() {
-  const [activePresetId, setActivePresetId] = useState(COG_PRESETS[0].id);
-  const [state, setState] = useState<CogState>(() => structuredClone(COG_PRESETS[0].value));
-  const counterRef = useRef(20);
+  const scheme = useScheme<CogState>(
+    'center-of-gravity',
+    () => structuredClone(COG_PRESETS[0].value),
+    COG_PRESETS.map((p) => p.value)
+  );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(COG_PRESETS, state);
 
   const compRes = useMemo(() => solveCompositeCog(state.shapes), [state.shapes]);
   const lineRes = useMemo(
@@ -83,7 +89,6 @@ export default function CenterOfGravityPage() {
   }, [state.segments]);
 
   const updateShape = (id: string, patch: Partial<CompositeShape>) => {
-    setActivePresetId('');
     setState((prev) => ({
       ...prev,
       shapes: prev.shapes.map((s) => (s.id === id ? { ...s, ...patch } : s)),
@@ -103,10 +108,11 @@ export default function CenterOfGravityPage() {
         presets={COG_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <div className="flex flex-wrap gap-2 print:hidden">
         {(
@@ -120,7 +126,6 @@ export default function CenterOfGravityPage() {
             key={tab.id}
             type="button"
             onClick={() => {
-              setActivePresetId('');
               setState((prev) => ({ ...prev, mode: tab.id }));
             }}
             className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition ${
@@ -237,13 +242,12 @@ export default function CenterOfGravityPage() {
               <button
                 type="button"
                 onClick={() => {
-                  counterRef.current += 1;
                   setState((prev) => ({
                     ...prev,
                     shapes: [
                       ...prev.shapes,
                       {
-                        id: `sh-${counterRef.current}`,
+                        id: `sh-${Date.now()}`,
                         label: `Фигура ${prev.shapes.length + 1}`,
                         kind: 'circle',
                         sign: -1,

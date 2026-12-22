@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -29,10 +31,13 @@ const solverMeta = SOLVERS.find((s) => s.id === 'inertia-moments')!;
 const sectionMeta = getSectionMeta('dynamics');
 
 export default function InertiaMomentsPage() {
-  const [activePresetId, setActivePresetId] = useState(INERTIA_PRESETS[0].id);
-  const [state, setState] = useState<InertiaState>(() =>
-    structuredClone(INERTIA_PRESETS[0].value)
+  const scheme = useScheme<InertiaState>(
+    'inertia-moments',
+    () => structuredClone(INERTIA_PRESETS[0].value),
+    INERTIA_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(INERTIA_PRESETS, state);
 
   const result = useMemo(() => solveInertiaMoments(state), [state]);
 
@@ -41,7 +46,6 @@ export default function InertiaMomentsPage() {
     key: K,
     val: InertiaBodyItem[K]
   ) => {
-    setActivePresetId('');
     setState((prev) => ({
       ...prev,
       bodies: prev.bodies.map((b) => (b.id === id ? { ...b, [key]: val } : b)),
@@ -49,7 +53,6 @@ export default function InertiaMomentsPage() {
   };
 
   const addBody = () => {
-    setActivePresetId('');
     const newItem: InertiaBodyItem = {
       id: `body-${Date.now()}`,
       name: `Тело ${state.bodies.length + 1}`,
@@ -67,7 +70,6 @@ export default function InertiaMomentsPage() {
   };
 
   const removeBody = (id: string) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, bodies: prev.bodies.filter((b) => b.id !== id) }));
   };
 
@@ -109,10 +111,11 @@ export default function InertiaMomentsPage() {
         presets={INERTIA_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       {/* Координаты оси z и редактор тел */}
       <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs md:p-5">
@@ -125,7 +128,6 @@ export default function InertiaMomentsPage() {
                 step="0.1"
                 value={state.axisX}
                 onChange={(e) => {
-                  setActivePresetId('');
                   setState((p) => ({ ...p, axisX: Number(e.target.value) }));
                 }}
                 className="w-32 rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-sm focus:border-[#B45309] focus:outline-none"
@@ -138,7 +140,6 @@ export default function InertiaMomentsPage() {
                 step="0.1"
                 value={state.axisY}
                 onChange={(e) => {
-                  setActivePresetId('');
                   setState((p) => ({ ...p, axisY: Number(e.target.value) }));
                 }}
                 className="w-32 rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-sm focus:border-[#B45309] focus:outline-none"

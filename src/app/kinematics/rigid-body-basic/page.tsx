@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -26,15 +28,17 @@ const solverMeta = SOLVERS.find((s) => s.id === 'rigid-body-basic')!;
 const sectionMeta = getSectionMeta('kinematics');
 
 export default function RigidBodyBasicPage() {
-  const [activePresetId, setActivePresetId] = useState(RIGID_BODY_PRESETS[0].id);
-  const [state, setState] = useState<RigidBodyBasicState>(() =>
-    structuredClone(RIGID_BODY_PRESETS[0].value)
+  const scheme = useScheme<RigidBodyBasicState>(
+    'rigid-body-basic',
+    () => structuredClone(RIGID_BODY_PRESETS[0].value),
+    RIGID_BODY_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(RIGID_BODY_PRESETS, state);
 
   const result = useMemo(() => solveRigidBodyBasic(state), [state]);
 
   const setField = <K extends keyof RigidBodyBasicState>(key: K, val: RigidBodyBasicState[K]) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -72,10 +76,11 @@ export default function RigidBodyBasicPage() {
         presets={RIGID_BODY_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <div className="flex flex-wrap gap-2 print:hidden">
         {(

@@ -209,10 +209,10 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
     return `N_${input.nodes.length + 1}`;
   };
 
-  const addNodeAt = (x: number, y: number) => {
+  const withNewNode = (x: number, y: number) => {
     const id = `fn_${Date.now()}`;
     const label = nextNodeLabel();
-    onChange({
+    const next: FrameProblemInput = {
       ...input,
       nodes: [
         ...input.nodes,
@@ -225,25 +225,28 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
           isHinge: false,
         },
       ],
-    });
-    return id;
+    };
+    return { id, next };
   };
+
+  const addNodeAt = (x: number, y: number) => onChange(withNewNode(x, y).next);
 
   const addNode = () => {
     const maxNodeX = input.nodes.length ? Math.max(...input.nodes.map((n) => n.x)) : 0;
     addNodeAt(Number((maxNodeX + 2).toFixed(1)), 0);
   };
 
-  const addElementBetween = (startId: string, endId: string) => {
+  // base — схема с только что созданным узлом: в input его еще нет
+  const addElementBetween = (startId: string, endId: string, base: FrameProblemInput = input) => {
     if (startId === endId) return;
-    const n1 = input.nodes.find((n) => n.id === startId);
-    const n2 = input.nodes.find((n) => n.id === endId);
+    const n1 = base.nodes.find((n) => n.id === startId);
+    const n2 = base.nodes.find((n) => n.id === endId);
     if (!n1 || !n2) return;
     const newId = `fe_${Date.now()}`;
     onChange({
-      ...input,
+      ...base,
       elements: [
-        ...input.elements,
+        ...base.elements,
         {
           id: newId,
           label: `Стержень ${n1.label.split(' ')[0]}-${n2.label.split(' ')[0]}`,
@@ -256,6 +259,22 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
       ],
     });
     setSelectedElementId(newId);
+  };
+
+  // Выбранное начало стержня могло исчезнуть после удаления или отмены
+  const pendingStart = input.nodes.some((n) => n.id === pendingStartNodeId)
+    ? pendingStartNodeId
+    : null;
+
+  /** Узел выбран в режиме «+ Стержень»: первый — начало, второй — конец */
+  const pickElementNode = (nodeId: string, base: FrameProblemInput = input) => {
+    if (!pendingStart) {
+      if (base !== input) onChange(base);
+      setPendingStartNodeId(nodeId);
+      return;
+    }
+    if (pendingStart !== nodeId) addElementBetween(pendingStart, nodeId, base);
+    setPendingStartNodeId(null);
   };
 
   const addElement = () => {
@@ -433,13 +452,13 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
       const world = clientToWorld(e.clientX, e.clientY);
       const sx = snapCoord(world.x);
       const sy = snapCoord(world.y);
-      if (!pendingStartNodeId) {
-        const newId = addNodeAt(sx, sy);
-        setPendingStartNodeId(newId);
+      // второй узел поверх имеющегося дал бы стержень нулевой длины
+      const existing = input.nodes.find((n) => n.x === sx && n.y === sy);
+      if (existing) {
+        pickElementNode(existing.id);
       } else {
-        const newId = addNodeAt(sx, sy);
-        addElementBetween(pendingStartNodeId, newId);
-        setPendingStartNodeId(null);
+        const { id, next } = withNewNode(sx, sy);
+        pickElementNode(id, next);
       }
       return;
     }
@@ -557,14 +576,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
   ) => {
     e.stopPropagation();
     if (canvasMode === 'add_element') {
-      if (!pendingStartNodeId) {
-        setPendingStartNodeId(nodeId);
-      } else if (pendingStartNodeId === nodeId) {
-        setPendingStartNodeId(null);
-      } else {
-        addElementBetween(pendingStartNodeId, nodeId);
-        setPendingStartNodeId(null);
-      }
+      pickElementNode(nodeId);
       return;
     }
     if (canvasMode === 'drag') {
@@ -754,7 +766,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
         {/* Подсказка лежит поверх холста: появляясь, она не сдвигает чертёж под курсором */}
         {canvasMode === 'add_element' && (
           <span className="pointer-events-none absolute left-3 right-3 top-3 z-10 mx-auto w-fit rounded bg-blue-50/95 px-2 py-1 text-center text-[11px] font-bold text-[#1E3A8A] shadow-xs print:hidden">
-            {pendingStartNodeId
+            {pendingStart
               ? 'Выберите 2-й узел (или точку сетки) для конца стержня'
               : 'Кликните 1-й узел (или точку сетки)'}
           </span>
@@ -1342,7 +1354,7 @@ export const FrameWorkspace: React.FC<FrameWorkspaceProps> = ({
           {/* 5. Узлы, врезные шарниры C и опоры */}
           {input.nodes.map((node) => {
             const { px, py } = toScreen(node.x, node.y);
-            const isPending = pendingStartNodeId === node.id;
+            const isPending = pendingStart === node.id;
             return (
               <g
                 key={node.id}

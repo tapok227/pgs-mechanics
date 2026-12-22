@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -28,15 +30,17 @@ const solverMeta = SOLVERS.find((s) => s.id === 'relative-dynamics')!;
 const sectionMeta = getSectionMeta('dynamics');
 
 export default function RelativeDynamicsPage() {
-  const [activePresetId, setActivePresetId] = useState(RELATIVE_PRESETS[1].id);
-  const [state, setState] = useState<RelativeDynamicsState>(() =>
-    structuredClone(RELATIVE_PRESETS[1].value)
+  const scheme = useScheme<RelativeDynamicsState>(
+    'relative-dynamics',
+    () => structuredClone(RELATIVE_PRESETS[1].value),
+    RELATIVE_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(RELATIVE_PRESETS, state);
 
   const result = useMemo(() => solveRelativeDynamics(state), [state]);
 
   const setField = <K extends keyof RelativeDynamicsState>(key: K, val: RelativeDynamicsState[K]) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -58,10 +62,11 @@ export default function RelativeDynamicsPage() {
         presets={RELATIVE_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       {/* Переключатель 6 частных случаев */}
       <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs">

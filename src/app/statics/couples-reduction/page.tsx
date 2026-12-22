@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { Plus, Trash2 } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -28,18 +30,19 @@ const solverMeta = SOLVERS.find((s) => s.id === 'couples-reduction')!;
 const sectionMeta = getSectionMeta('statics');
 
 export default function CouplesReductionPage() {
-  const [activePresetId, setActivePresetId] = useState(COUPLES_PRESETS[0].id);
-  const [state, setState] = useState<CouplesReductionState>(() =>
-    structuredClone(COUPLES_PRESETS[0].value)
+  const scheme = useScheme<CouplesReductionState>(
+    'couples-reduction',
+    () => structuredClone(COUPLES_PRESETS[0].value),
+    COUPLES_PRESETS.map((p) => p.value)
   );
-  const counterRef = useRef(20);
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(COUPLES_PRESETS, state);
 
   const poinsotRes = useMemo(() => solvePoinsot(state.poinsot), [state.poinsot]);
   const parallelRes = useMemo(() => solveParallelForces(state.parallel), [state.parallel]);
   const couplesRes = useMemo(() => solveCouplesSum(state.couplesSum), [state.couplesSum]);
 
   const setMode = (mode: CouplesMode) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, mode }));
   };
 
@@ -91,10 +94,11 @@ export default function CouplesReductionPage() {
         presets={COUPLES_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       {/* Переключатель 3 режимов */}
       <div className="flex flex-wrap gap-2 print:hidden">
@@ -226,7 +230,6 @@ export default function CouplesReductionPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    counterRef.current += 1;
                     setState((prev) => ({
                       ...prev,
                       poinsot: {
@@ -234,7 +237,7 @@ export default function CouplesReductionPage() {
                         forces: [
                           ...prev.poinsot.forces,
                           {
-                            id: `rf-${counterRef.current}`,
+                            id: `rf-${Date.now()}`,
                             label: `F${prev.poinsot.forces.length + 1}`,
                             x: 1,
                             y: 1,
@@ -336,7 +339,6 @@ export default function CouplesReductionPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    counterRef.current += 1;
                     setState((prev) => ({
                       ...prev,
                       poinsot: {
@@ -344,7 +346,7 @@ export default function CouplesReductionPage() {
                         couples: [
                           ...prev.poinsot.couples,
                           {
-                            id: `rc-${counterRef.current}`,
+                            id: `rc-${Date.now()}`,
                             label: `M${prev.poinsot.couples.length + 1}`,
                             mx: 0,
                             my: 0,
@@ -610,14 +612,13 @@ export default function CouplesReductionPage() {
           <button
             type="button"
             onClick={() => {
-              counterRef.current += 1;
               setState((prev) => ({
                 ...prev,
                 couplesSum: {
                   ...prev.couplesSum,
                   couples: [
                     ...prev.couplesSum.couples,
-                    { id: `cs-${counterRef.current}`, label: `M${prev.couplesSum.couples.length + 1}`, mx: 5, my: 0, mz: 0 },
+                    { id: `cs-${Date.now()}`, label: `M${prev.couplesSum.couples.length + 1}`, mx: 5, my: 0, mz: 0 },
                   ],
                 },
               }));

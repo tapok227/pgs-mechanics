@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -40,10 +42,13 @@ const MODES: { id: DalembertLagrangeMode; label: string }[] = [
 ];
 
 export default function DalembertLagrangePage() {
-  const [activePresetId, setActivePresetId] = useState(DALEMBERT_LAGRANGE_PRESETS[0].id);
-  const [state, setState] = useState<DalembertLagrangeState>(() =>
-    structuredClone(DALEMBERT_LAGRANGE_PRESETS[0].value)
+  const scheme = useScheme<DalembertLagrangeState>(
+    'dalembert-lagrange',
+    () => structuredClone(DALEMBERT_LAGRANGE_PRESETS[0].value),
+    DALEMBERT_LAGRANGE_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(DALEMBERT_LAGRANGE_PRESETS, state);
 
   const result = useMemo(() => solveDalembertLagrange(state), [state]);
 
@@ -51,7 +56,6 @@ export default function DalembertLagrangePage() {
     key: K,
     val: DalembertLagrangeState[K]
   ) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -68,10 +72,11 @@ export default function DalembertLagrangePage() {
         presets={DALEMBERT_LAGRANGE_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       <div className="flex flex-wrap gap-2 print:hidden">
         {MODES.map((m) => (

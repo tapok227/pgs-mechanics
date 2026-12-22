@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { useScheme } from '@/hooks/useScheme';
 import {
   ProblemType,
   BeamProblemInput,
@@ -23,6 +25,7 @@ import {
   DEFAULT_TORSION_PRESET,
   TEXTBOOK_TORSION_PRESET,
   DEFAULT_FRAME_PRESET,
+  FRAME_PRESETS,
 } from '@/data/presets';
 import { InteractiveBeamCanvas } from '@/components/editor/InteractiveBeamCanvas';
 import { QuickTableForm } from '@/components/editor/QuickTableForm';
@@ -53,6 +56,13 @@ import { MathText } from '@/components/ui/MathText';
 import { useTidyLabels } from '@/components/ui/useTidyLabels';
 
 type ExtendedModuleType = ProblemType | 'frame';
+
+// Готовые схемы каждого модуля — образец для проверки ссылок и сохраненных схем
+const BEAM_EXAMPLES = BEAM_PRESETS.map((p) => p.data);
+const FRAME_EXAMPLES = [DEFAULT_FRAME_PRESET, ...FRAME_PRESETS.map((p) => p.data)];
+const ROD_EXAMPLES = [DEFAULT_STEPPED_ROD_PRESET];
+const SHAFT_EXAMPLES = [DEFAULT_TORSION_PRESET, TEXTBOOK_TORSION_PRESET];
+const SECTION_EXAMPLES = SECTION_PRESETS.map((p) => p.parts);
 
 const MODULE_TABS: Array<{
   id: ExtendedModuleType;
@@ -107,11 +117,20 @@ const MODULE_TABS: Array<{
 export const SopromatPlatform: React.FC = () => {
   const [activeModule, setActiveModule] = useState<ExtendedModuleType>('beam');
 
-  const [beamInput, setBeamInput] = useState<BeamProblemInput>(BEAM_PRESETS[0].data);
-  const [frameInput, setFrameInput] = useState<FrameProblemInput>(DEFAULT_FRAME_PRESET);
-  const [rodInput, setRodInput] = useState<SteppedRodProblemInput>(DEFAULT_STEPPED_ROD_PRESET);
-  const [shaftInput, setShaftInput] = useState<TorsionShaftProblemInput>(DEFAULT_TORSION_PRESET);
-  const [sectionParts, setSectionParts] = useState<SectionPart[]>(SECTION_PRESETS[0].parts);
+  // у каждого модуля своя история отмены; kind совпадает с id вкладки
+  const beam = useScheme<BeamProblemInput>('beam', BEAM_PRESETS[0].data, BEAM_EXAMPLES);
+  const frame = useScheme<FrameProblemInput>('frame', DEFAULT_FRAME_PRESET, FRAME_EXAMPLES);
+  const rod = useScheme<SteppedRodProblemInput>('stepped_rod', DEFAULT_STEPPED_ROD_PRESET, ROD_EXAMPLES);
+  const shaft = useScheme<TorsionShaftProblemInput>('torsion_shaft', DEFAULT_TORSION_PRESET, SHAFT_EXAMPLES);
+  const section = useScheme<SectionPart[]>('cross_section', SECTION_PRESETS[0].parts, SECTION_EXAMPLES);
+
+  const { data: beamInput, set: setBeamInput } = beam;
+  const { data: frameInput, set: setFrameInput } = frame;
+  const { data: rodInput, set: setRodInput } = rod;
+  const { data: shaftInput, set: setShaftInput } = shaft;
+  const { data: sectionParts, set: setSectionParts } = section;
+
+  const schemes = { beam, frame, stepped_rod: rod, torsion_shaft: shaft, cross_section: section };
 
   const beamOutput = useMemo(() => solveBeamProblem(beamInput), [beamInput]);
   const rodOutput = useMemo(() => solveSteppedRod(rodInput), [rodInput]);
@@ -171,6 +190,12 @@ export const SopromatPlatform: React.FC = () => {
           </nav>
         </div>
       </div>
+
+      <SchemeToolbar
+        scheme={schemes[activeModule] as typeof beam}
+        targets={Object.values(schemes)}
+        onOpenKind={(kind) => setActiveModule(kind as ExtendedModuleType)}
+      />
 
       {activeModule === 'beam' && (
         <>

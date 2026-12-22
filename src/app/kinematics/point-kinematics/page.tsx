@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { SchemeToolbar } from '@/components/scheme/SchemeToolbar';
+import { findPresetId, useScheme } from '@/hooks/useScheme';
 import { AlertTriangle } from 'lucide-react';
 import { getSectionMeta, SOLVERS } from '@/data/catalog';
 import {
@@ -32,15 +34,17 @@ const solverMeta = SOLVERS.find((s) => s.id === 'point-kinematics')!;
 const sectionMeta = getSectionMeta('kinematics');
 
 export default function PointKinematicsPage() {
-  const [activePresetId, setActivePresetId] = useState(POINT_KINEMATICS_PRESETS[0].id);
-  const [state, setState] = useState<PointKinematicsState>(() =>
-    structuredClone(POINT_KINEMATICS_PRESETS[0].value)
+  const scheme = useScheme<PointKinematicsState>(
+    'point-kinematics',
+    () => structuredClone(POINT_KINEMATICS_PRESETS[0].value),
+    POINT_KINEMATICS_PRESETS.map((p) => p.value)
   );
+  const { data: state, set: setState } = scheme;
+  const activePresetId = findPresetId(POINT_KINEMATICS_PRESETS, state);
 
   const result = useMemo(() => solvePointKinematics(state), [state]);
 
   const setField = <K extends keyof PointKinematicsState>(key: K, val: PointKinematicsState[K]) => {
-    setActivePresetId('');
     setState((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -117,10 +121,11 @@ export default function PointKinematicsPage() {
         presets={POINT_KINEMATICS_PRESETS}
         activeId={activePresetId}
         onSelect={(p) => {
-          setActivePresetId(p.id);
           setState(structuredClone(p.value));
         }}
       />
+
+      <SchemeToolbar scheme={scheme} />
 
       {/* Переключатель режимов */}
       <div className="flex flex-wrap gap-2 print:hidden">
